@@ -4,6 +4,15 @@ const motion=matchMedia('(prefers-reduced-motion: reduce)')
 const atlas=createAtlas(motion)
 const base='media/atlas/'
 const image=k=>base+k+'.webp'
+// The static build embeds tiny placeholders to keep the composition on slow networks.
+const previews={}
+function previewFrame(im,key){
+  if(!previews[key])return
+  im.style.backgroundImage='url("'+previews[key]+'")'
+  im.style.backgroundSize='cover'
+  im.style.backgroundPosition=im.style.objectPosition||'center'
+  im.addEventListener('load',()=>im.style.backgroundImage='',{once:true})
+}
 const films=[
   ['ring9','日落转了一圈','合肥 · 逍遥津','10.17　16:54',37.2,base+'gold.mp4'],
   ['p603','山顶的第一束光','饭甄尖','10.12　06:17',52,base+'vista.mp4'],
@@ -68,6 +77,7 @@ function swipe(element,go){
 const hero=$('.hero'),lens=$('.lens'),film=$('#film'),play=$('.play')
 let selected=0, coverID=0
 function playing(on){
+  play.removeAttribute('aria-busy')
   play.classList.toggle('on',on)
   play.setAttribute('aria-label',on?'暂停短片':'播放短片')
 }
@@ -83,15 +93,18 @@ function activate(index,autoplay=false){
   const im=new Image()
   im.alt=place+' · '+title
   im.src=image(key); im.style.objectPosition=x+'% center'
+  previewFrame(im,key)
   next.append(im)
   next.style.opacity='0'
-  im.decode().then(()=>{
+  const swap=()=>{
     if(coverID!==id)return
     picture.before(next)
     next.style.opacity='1'
     picture.style.opacity='0'
     setTimeout(()=>picture.remove(),450)
-  }).catch(()=>{})
+  }
+  if(previews[key])swap()
+  else im.decode().then(swap).catch(()=>{})
   $('.loc span').textContent=place
   $('.loc time').textContent=time
   $('.details h1').textContent=title
@@ -104,8 +117,14 @@ function startFilm(url){
   const portrait=matchMedia('(max-aspect-ratio: 3/5)').matches
   const source=portrait ? base+['gold','vista','wuhu','build'][selected]+'-phone.mp4' : url
   if(film.getAttribute('src')!==source)film.src=source
-  film.play().catch(err=>{if(err.name!=='AbortError')notify('短片暂时无法播放，请重试')})
+  play.setAttribute('aria-busy','true')
+  film.play().catch(err=>{
+    if(err.name==='AbortError')return
+    playing(false)
+    notify('短片暂时无法播放，请重试')
+  })
 }
+film.onwaiting=()=>{if(!film.paused)play.setAttribute('aria-busy','true')}
 film.onplaying=()=>{lens.classList.add('live');playing(true)}
 film.onpause=()=>playing(false)
 play.onclick=()=>film.paused?startFilm(films[selected][5]):film.pause()
@@ -139,11 +158,17 @@ function show(index){
     player.play().catch(()=>{})
   }else{
     const im=new Image()
-    im.src=image(key);im.alt=where+' · '+title
+    im.src=previews[key]||image(key);im.alt=where+' · '+title
     if(['camera','focus','skate','mist42'].includes(key)){
       im.className='personal'
       im.style.setProperty('--subject',({camera:'65%',focus:'53%',skate:'43%',mist42:'14%'})[key])
       im.onclick=()=>im.classList.toggle('uncropped')
+    }
+    if(previews[key]){
+      const large=new Image()
+      large.fetchPriority='high'
+      large.src=image(key)
+      large.decode().then(()=>{if(im.isConnected)im.src=large.src}).catch(()=>{})
     }
     stage.replaceChildren(im)
   }
@@ -165,13 +190,21 @@ box.onkeydown=e=>{
   if(e.key==='ArrowLeft')show(current-1)
 }
 swipe(stage,d=>{if(group.length>1)show(current+d)})
+// Avoid competing with the first film for bandwidth on small screens.
+const nearbyGallery=new IntersectionObserver(entries=>{
+  for(const {target,isIntersecting} of entries)if(isIntersecting){
+    target.src=target.dataset.source
+    nearbyGallery.unobserve(target)
+  }
+},{rootMargin:'90px'})
 collections['作品选集'].forEach((key,i)=>{
   const [title,where,x]=works[key]
   const b=document.createElement('button'),im=new Image()
   im.alt=title+' · '+where;im.loading='lazy';im.decoding='async'
-  im.src=image(key+'-s')
+  im.dataset.source=image(key+'-s')
   im.style.objectPosition=x+'% 50%'
-  b.append(im);b.onclick=()=>openWorks('作品选集',i)
+  previewFrame(im,key)
+  b.append(im);nearbyGallery.observe(im);b.onclick=()=>openWorks('作品选集',i)
   $('.pairs').append(b)
 })
 all('.item').forEach(b=>b.onclick=()=>openWorks(b.querySelector('span').textContent))

@@ -170,3 +170,8 @@ nav svg,.bar svg{width:23px}
  .stage img.personal{height:auto;max-height:100%;aspect-ratio:4/5;margin:auto;object-fit:cover;object-position:var(--subject) 50%;cursor:zoom-out}
  .stage img.personal.uncropped{object-fit:contain;cursor:zoom-in}
 }
+
+.play{position:relative}
+.play[aria-busy=true]:after{content:"";position:absolute;inset:-1px;border:2px solid transparent;border-top-color:#fff;border-radius:50%;animation:buffer 1s linear infinite}
+@keyframes buffer{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.play[aria-busy=true]:after{animation:none}}
