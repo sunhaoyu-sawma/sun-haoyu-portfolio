@@ -111,15 +111,24 @@ function activate(index,autoplay=false){
   all('.progress button').forEach((b,i)=>b.setAttribute('aria-current',i===selected))
   if(autoplay)startFilm(url)
 }
-let bufferTimer, lowBandwidth=false
+let bufferTimer, lowBandwidth=false, firstFilmURL
+function firstFilm(){
+  const data=document.getElementById('first-film')?.textContent
+  if(!data)return base+'gold-fast.mp4'
+  if(!firstFilmURL){
+    const bytes=Uint8Array.from(atob(data),ch=>ch.charCodeAt(0))
+    firstFilmURL=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}))
+  }
+  return firstFilmURL
+}
 function startFilm(url){
   film.style.objectPosition=films[selected][4]+'% center'
   const portrait=matchMedia('(max-aspect-ratio: 3/5)').matches
   clearTimeout(bufferTimer)
   const stem=base+['gold','vista','wuhu','build'][selected]
-  const compact=stem+(selected===0?'-fast.mp4':'-lite.mp4')
+  const compact=()=>selected===0?firstFilm():stem+'-lite.mp4'
   const useCompact=portrait && (lowBandwidth || navigator.connection?.saveData)
-  const source=portrait ? (useCompact?compact:stem+'-phone.mp4') : url
+  const source=portrait ? (useCompact?compact():stem+'-phone.mp4') : url
   const id=coverID
   function load(src){
     if(film.getAttribute('src')!==src)film.src=src
@@ -127,7 +136,7 @@ function startFilm(url){
     film.play().catch(err=>{
       if(id!==coverID || err.name==='AbortError' || film.getAttribute('src')!==src)return
       clearTimeout(bufferTimer)
-      if(portrait && src!==compact && err.name!=='NotAllowedError'){load(compact);return}
+      if(portrait && src!==compact() && err.name!=='NotAllowedError'){load(compact());return}
       playing(false)
       notify('短片暂时无法播放，请重试')
     })
@@ -137,7 +146,7 @@ function startFilm(url){
     bufferTimer=setTimeout(()=>{
       if(id!==coverID || film.paused || film.currentTime>0 || document.hidden)return
       lowBandwidth=true
-      load(compact)
+      load(compact())
     },3200)
   }
 }
