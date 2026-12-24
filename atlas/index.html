@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#10100f">
+  <meta name="description" content="孙浩宇的个人影像选集，摄影、航拍、穿越机、360° 全景与 AI 影像。">
+  <meta property="og:title" content="孙浩宇 · 从清晨到入夜">
+  <meta property="og:description" content="在合肥，拍城市亮灯前的几分钟。摄影、航拍、FPV 与 360° 全景。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://sunhaoyu-sawma.github.io/sun-haoyu-portfolio/atlas/">
+  <meta property="og:image" content="https://sunhaoyu-sawma.github.io/sun-haoyu-portfolio/atlas/media/atlas/share.jpg">
+  <link rel="canonical" href="https://sunhaoyu-sawma.github.io/sun-haoyu-portfolio/atlas/">
+  <title>孙浩宇 · Sun Haoyu — 从清晨到入夜</title>
+  <link rel="icon" href="signature.svg">
+  <style>*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#10100f;--dim:#b5aea5;--amber:#edaa68;--line:1px solid #ffffff24;--edge:clamp(20px,5.9vw,86px);--safe:max(22px,env(safe-area-inset-top));--bottom:max(12px,env(safe-area-inset-bottom));color-scheme:dark;scroll-behavior:smooth;background:var(--bg);color:#faf6ee;font:14px "Helvetica Neue","PingFang SC",sans-serif;-webkit-font-smoothing:antialiased}
+html:has(dialog[open]),body:has(dialog[open]){overflow:hidden;overscroll-behavior:none}
+button,a{background:none;color:inherit;border:0;text-decoration:none;font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;min-height:44px;min-width:44px}
+button:active,a:active{opacity:.72}
+:focus-visible{outline:1px solid var(--amber);outline-offset:-2px}
+img,video,svg{display:block}
+img,video{object-fit:cover;width:100%;height:100%}
+img{user-select:none;-webkit-user-drag:none}
+.row{display:flex;align-items:center;justify-content:space-between}
+h1,h2,nav{font-family:"Songti SC","STSong","Noto Serif CJK SC",serif;font-weight:500}
+h2{font-size:clamp(21px,2.2vw,32px);line-height:1.4;letter-spacing:1.5px}
+.signature{width:116px;height:auto}
+.hero,footer,.places,.pairs button{overflow:hidden;position:relative}
+.hero{height:100vh;height:100svh;min-height:410px;touch-action:pan-y pinch-zoom}
+.lens,.lens>* , .hero:after,footer:after{position:absolute;inset:0}
+.lens{transform-origin:45% 45%}
+.lens picture{transition:opacity .35s}
+.lens img,.lens video{object-position:var(--x,37.2%) 50%}
+.lens video{opacity:0;transition:opacity .38s}
+.lens.live video{opacity:1}
+.hero:after,footer:after{content:"";pointer-events:none;background:linear-gradient(#0907056b,transparent 19%,transparent 59%,#0d0a0855 73%,var(--bg) 100%)}
+.hero>div:not(.lens){position:absolute;left:var(--edge);right:var(--edge);z-index:1}
+.banner{top:calc(var(--safe) - 3px)}
+.banner img{margin-left:-4px}
+#menu,.close{display:grid;place-items:center;margin-right:-9px}
+.menu{width:26px;height:10px;border-block:1.4px solid}
+.details{bottom:calc(63px + var(--bottom))}
+.details h1{font-size:clamp(26px,8.72vw,52px);line-height:1.4;letter-spacing:.08em;margin:0 0 8px -2px}
+.loc{display:flex;align-items:center;gap:11px;font-size:clamp(11px,3.08vw,14px);letter-spacing:1px;color:#efebe4}
+.loc i{width:1px;height:10px;background:#ffffff64}
+.play{border:1px solid #faf5ea99;width:48px;height:48px;display:grid;place-items:center;border-radius:50%}
+.play svg{width:13px;height:16px;margin-left:3px}
+.play span,.play.on svg{display:none}
+.play.on span{display:block}
+.pager{bottom:var(--bottom);height:44px;font-size:11px;letter-spacing:1px;display:flex;align-items:center;gap:12px;color:var(--dim)}
+#count{color:white}
+.progress{display:flex;align-items:center;flex:1}
+.progress button{flex:1;position:relative}
+.progress button:before{content:"";display:block;background:#ffffff40;height:1px;transition:background .35s}
+.progress [aria-current=true]:before{background:var(--amber);height:2px}
+.heading{margin:0 21px 19px;align-items:baseline}
+.heading small{font-size:12px;color:var(--dim);letter-spacing:.12em}
+.gallery,.places,.index{width:min(100%,1160px);margin:auto}
+.gallery{padding-top:38px}
+.pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:0 12px}
+.pairs button{width:100%;aspect-ratio:180/226;background:#1b1a18}
+.pairs img{position:absolute;inset:0}
+.places{padding:58px 0 48px}
+.places .heading{margin-bottom:0}
+.planet{position:relative;width:min(100%,530px);aspect-ratio:390/418;margin:auto}
+#orbit,.arc{position:absolute;top:50.24%;left:50%;transform:translate(-50%,-50%);width:100%}
+#orbit{width:111.8%;aspect-ratio:1;mask-image:radial-gradient(circle,#000 0 43.5%,#000c 45%,#0003 51%,#0001 56%,transparent 62.6%);-webkit-mask-image:radial-gradient(circle,#000 0 43.5%,#000c 45%,#0003 51%,#0001 56%,transparent 62.6%);cursor:grab;touch-action:pan-y pinch-zoom;user-select:none;-webkit-touch-callout:none}
+#orbit:active{cursor:grabbing}
+#orbit:focus-visible{outline:0}
+.planet:has(:focus-visible) circle:first-child{stroke:var(--amber);opacity:1}
+#orbit img,canvas{position:absolute;inset:0}
+canvas{width:100%;height:100%;display:block}
+.arc,.pin,.gesture{pointer-events:none;user-select:none}
+.pin,.gesture{position:absolute;font-size:12px;letter-spacing:.8px}
+.pin{left:76.9%;top:12.4%}
+.gesture{bottom:2%;width:100%;text-align:center;color:var(--dim);opacity:0;transition:opacity .4s}
+.planet.hint .gesture{opacity:1}
+.browse{display:flex;gap:19px;justify-content:center;color:var(--dim);margin-top:1px}
+.browse button{position:relative;letter-spacing:1px}
+.browse button:first-child{color:var(--amber)}
+.browse button:first-child:before{content:"";background:var(--amber);width:5px;height:5px;border-radius:50%;position:absolute;left:-4px;top:calc(50% - 2px)}
+.view360{display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid #ffffff40;border-radius:30px;width:147px;margin:12px auto 0;font-size:12px;letter-spacing:1px}
+.view360 svg:first-child{width:32px}
+.view360 svg:last-child{width:10px}
+.index{padding:0 20px 62px}
+.index .heading{margin-inline:0;align-items:center}
+.index .heading svg{color:#a29b91}
+.item{width:100%;height:86px;border-top:var(--line);gap:13px;justify-content:flex-start}
+.item:last-child{border-bottom:var(--line)}
+.item img{width:77px;height:55px}
+.item span{font-size:16px;letter-spacing:1px}
+.item small{color:var(--dim);font-size:12px;letter-spacing:.5px}
+.item svg{margin-left:auto;margin-right:4px}
+footer{height:clamp(470px,133.33vw,730px)}
+footer .portrait img{object-position:11% 50%}
+footer:after{background:linear-gradient(transparent 43%,#10100f5f 60%,var(--bg) 100%)}
+.note{position:absolute;z-index:1;bottom:20px;left:var(--edge)}
+.note h2{font-size:26px}
+.note p{margin:12px 0 10px;color:#e1ded9;line-height:1.85;letter-spacing:.5px;font-size:clamp(12px,3.6vw,16px)}
+.note button,.end a{display:flex;align-items:center;font-size:13px;gap:8px;color:var(--amber)}
+.note svg{width:11px}
+.end{margin:0 var(--edge);padding:19px 0 calc(13px + var(--bottom));border-top:var(--line)}
+.end img{width:100px}
+.end a{font-size:12px;color:var(--dim)}
+.end a svg{transform:rotate(-90deg);width:19px}
+dialog{border:0;background:var(--bg);color:inherit;margin:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#070604c0}
+dialog[open]{animation:open .3s ease}
+@keyframes open{from{opacity:0;transform:translateY(8px)}}
+#nav,#shareBox{width:min(420px,94vw);padding:48px 26px 30px}
+#nav .close,#shareBox .close{position:absolute;top:6px;right:25px}
+nav a{height:64px;border-top:var(--line);font-size:22px}
+nav svg,.bar svg{width:23px}
+#lightbox,#immersive{width:100%;height:100%;max-width:none;max-height:none;background:#0a0a09;overflow:hidden}
+#lightbox[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.bar,.modes{z-index:2;position:relative;padding:var(--safe) 22px 10px;letter-spacing:1px}
+.bar:last-child,.modes{padding:12px 22px calc(14px + var(--bottom))}
+.prev svg{transform:rotate(180deg)}
+.next svg{margin-left:auto}
+.caption{text-align:center}
+.caption h2{font-size:19px;margin-bottom:5px}
+.caption small{color:var(--dim)}
+.stage{position:relative;min-height:0;display:grid;place-items:center;touch-action:pan-y pinch-zoom}
+.stage img,.stage video{position:absolute;inset:0;object-fit:contain}
+.stage img{animation:open .28s ease}
+#immersive .bar{background:linear-gradient(#0009,transparent);text-shadow:0 1px 5px #000}
+#immersive canvas,#immersive .strip{touch-action:none;cursor:grab;position:absolute;inset:0}
+#immersive .strip{background-repeat:repeat-x;background-size:auto 100%}
+.modes{position:absolute;bottom:0;width:100%;display:flex;justify-content:center;gap:10px;background:linear-gradient(transparent,#0007)}
+.modes button{background:#111a;border:1px solid #ffffff50;border-radius:24px;padding-inline:16px;font-size:13px}
+#shareBox p{margin:12px 0;color:var(--dim)}
+#shareBox input{width:100%;padding:12px;background:#292824;border:0;color:inherit;font-size:16px}
+#copy{color:var(--amber)}
+#notice{position:fixed;bottom:8%;left:50%;transform:translateX(-50%);background:#222e;color:white;z-index:5;padding:12px;pointer-events:none}
+#notice:empty{display:none}
+@media(min-width:760px){
+ .signature{width:145px}.pager{max-width:410px}.details{bottom:112px}.play{width:64px;height:64px}
+ .hero .banner{top:36px}.gallery,.places{padding-top:80px}
+ .pairs{gap:12px;padding:0 22px;grid-template-columns:repeat(3,1fr)}
+ .heading{margin-bottom:28px}.heading small{font-size:14px}
+ .places{padding-bottom:76px}.browse{gap:42px}.item{height:106px;gap:28px}.item span{font-size:21px}.item img{width:108px;height:76px}
+ .note{bottom:11%;left:55%}.note h2{font-size:32px}.note p{font-size:16px}
+ footer:after{background:linear-gradient(0deg,var(--bg),transparent 56%),linear-gradient(90deg,transparent 33%,#1009056b)}
+ footer{height:clamp(540px,56vw,850px)}footer .portrait img{object-position:50% 42%}
+ #orbit{max-width:none}.pin{top:12.4%;font-size:14px}
+}
+@media(hover:hover){.item:hover,.browse button:hover,nav a:hover,.bar button:hover{color:var(--amber)}.view360:hover,.play:hover{border-color:var(--amber)}}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*,*::after,*::before{animation:none!important;transition:none!important}}
+#orbit canvas{pointer-events:none}
+#immersive .bar{pointer-events:none}
+#immersive .close{pointer-events:auto}
+@media(max-width:359px){.item{gap:9px}.item small{font-size:11px}.pin{font-size:10px}.modes button{padding-inline:11px}}
+
+
+.author-links{display:flex;gap:24px}
+#share{color:#eee8dc}
+.portrait{position:absolute;inset:0}
+.portrait img{position:absolute;inset:0}
+.portrait{isolation:isolate}
+.fill-light{
+  pointer-events:none;
+  filter:brightness(1.4) saturate(.96) blur(.24px);
+  -webkit-mask-image:var(--face,linear-gradient(transparent,transparent));
+  mask-image:var(--face,linear-gradient(transparent,transparent))
+}
+@media(max-width:759px){
+ .note{right:var(--edge)}
+ .note p{letter-spacing:.15px}
+}
+@media(orientation:landscape) and (max-height:500px){
+  .hero{min-height:300px}
+  .details{bottom:62px}
+  .details h1{font-size:28px}
+  .hero .banner{top:10px}
+  .lens img,.lens video{object-position:50% 52%!important}
+  .bar{padding:4px max(20px,env(safe-area-inset-right)) 2px}
+  .bar:last-child{padding:2px max(20px,env(safe-area-inset-right)) var(--bottom)}
+}
+@media(pointer:coarse){button:focus:not(:focus-visible){outline:none}}
+
+@media(max-aspect-ratio: 3/4){
+ .stage img.personal{height:auto;max-height:100%;aspect-ratio:4/5;margin:auto;object-fit:cover;object-position:var(--subject) 50%;cursor:zoom-out}
+ .stage img.personal.uncropped{object-fit:contain;cursor:zoom-in}
+}</style>
+</head>
+<body>
+<main id="top">
+  <section class="hero" aria-label="开场影片">
+    <div class="lens">
+      <picture><source media="(max-aspect-ratio: 74/100)" srcset="media/atlas/cover.webp"><img id="cover" fetchpriority="high" src="media/atlas/ring9.webp" alt="逍遥津，夕阳穿过摩天轮的座舱"></picture>
+      <video id="film" playsinline webkit-playsinline x5-playsinline muted loop preload="none" aria-label="开场短片"></video>
+    </div>
+    <div class="banner row"><img class="signature" src="signature.svg" alt="Sun Haoyu"><button id="menu" aria-label="打开菜单" aria-haspopup="dialog"><span class="menu"></span></button></div>
+    <div class="details row">
+      <div aria-live="polite"><h1>日落转了一圈</h1><div class="loc"><span>合肥 · 逍遥津</span><i></i><time>10.17　16:54</time></div></div>
+      <button class="play" aria-label="播放短片"><svg width="10" height="12" viewBox="0 0 10 12" fill="currentColor"><path d="M1 1L9 6 1 11Z" /></svg><span>Ⅱ</span></button>
+    </div>
+    <div class="pager"><span id="count">01</span><div class="progress"></div><span>04</span></div>
+  </section>
+  <section class="gallery" id="works">
+    <div class="row heading"><h2>从清晨到入夜</h2><small>作品选集</small></div>
+    <div class="pairs"></div>
+  </section>
+  <section class="places" id="places">
+    <div class="row heading"><h2>拍摄足迹</h2><small>按地点浏览</small></div>
+    <div class="planet">
+      <div id="orbit" tabindex="0" role="slider" aria-label="全景小星球，左右拖动旋转" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0">
+        <img src="media/atlas/luyang.webp" loading="lazy" alt="合肥庐阳的全景小星球" draggable="false">
+        <canvas aria-hidden="true"></canvas>
+      </div>
+      <svg class="arc" aria-hidden="true" viewBox="0 0 390 418"><circle cx="195" cy="210" r="158" fill="none" stroke="#fff1d9" opacity=".23" stroke-width=".7" stroke-dasharray="1 4"/><path d="M232 117L266 62H295" stroke="#fff5dc" stroke-width=".8" fill="none"/><g fill="#ffac57"><circle cx="232" cy="117" r="10" opacity=".27"/><circle cx="232" cy="117" r="4.2" stroke="#ffe2c3"/></g></svg><span class="pin">合肥 · 庐阳</span>
+      <span class="gesture">←　左右拖动旋转　→</span>
+    </div>
+    <div class="browse" aria-label="按地点看作品"><button>合肥</button><button>芜湖</button><button>安庆</button><button>巢湖</button></div>
+    <button class="view360"><svg viewBox="0 0 44 26" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><path d="M29 5c7 1 13 4 13 8 0 5-10 8-20 8S2 18 2 13c0-4 6-7 13-8M32 2l-3 3 2 3"/><text x="22.8" y="15.4" fill="currentColor" stroke="none" font-family="Helvetica Neue" letter-spacing=".03em" font-size="11" font-weight="500" text-anchor="middle">360°</text></svg> 进入全景 <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.15"><path d="M1 13L12 2M3 2H12V11"/></svg></button>
+  </section>
+  <section class="index" id="categories">
+    <div class="row heading"><h2>作品分类</h2><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M0 0h5v5H0zM7 0h5v5H7zM0 7h5v5H0zM7 7h5v5H7z"/></svg></div>
+    <button class="item row"><img loading="lazy" alt="" src="media/atlas/r614-thumb.webp"><span>摄影</span><small>Photography</small><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.15"><path d="M1 13L12 2M3 2H12V11"/></svg></button>
+    <button class="item row"><img loading="lazy" alt="" src="media/atlas/angel10-thumb.webp"><span>航拍</span><small>Aerial</small><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.15"><path d="M1 13L12 2M3 2H12V11"/></svg></button>
+    <button class="item row"><img loading="lazy" alt="" src="media/atlas/fpv-clear81-thumb.webp"><span>穿越机</span><small>FPV</small><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.15"><path d="M1 13L12 2M3 2H12V11"/></svg></button>
+    <button class="item row"><img loading="lazy" alt="" src="media/atlas/orb01-thumb.webp"><span>全景</span><small>360°</small><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.15"><path d="M1 13L12 2M3 2H12V11"/></svg></button>
+    <button class="item row"><img loading="lazy" alt="" src="media/atlas/foam-thumb.webp"><span>AI 影像</span><small>Experiments</small><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.15"><path d="M1 13L12 2M3 2H12V11"/></svg></button>
+  </section>
+</main>
+<footer id="about">
+  <div class="portrait">
+    <img loading="lazy" src="media/atlas/mist42.webp" alt="牛草山夕阳下的孙浩宇">
+    <img loading="lazy" class="fill-light" src="media/atlas/mist42.webp" alt="">
+  </div>
+  <div class="note"><h2>孙浩宇</h2><p>我是摄影师和无人机教员，住在合肥。<br>最爱拍的，是城市亮灯前的几分钟。</p>
+    <div class="author-links"><button id="behind">镜头背后 <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.15"><path d="M1 13L12 2M3 2H12V11"/></svg></button>
+    <button id="share">分享作品集 <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.15"><path d="M1 13L12 2M3 2H12V11"/></svg></button></div>
+  </div>
+</footer>
+<div class="end row"><img class="signature" src="signature.svg" alt="Sun Haoyu"><a href="#top">回到顶部 <svg viewBox="0 0 32 18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.34"><path d="M1 9h30m-7 -7 7 7-7 7"/></svg></a></div>
+<dialog id="nav" aria-label="菜单">
+  <button class="close" aria-label="关闭"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2 2L16 16M16 2L2 16"/></svg></button>
+  <nav><a class="row" href="#top">首页<svg viewBox="0 0 32 18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.34"><path d="M1 9h30m-7 -7 7 7-7 7"/></svg></a><a class="row" href="#works">作品选集<svg viewBox="0 0 32 18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.34"><path d="M1 9h30m-7 -7 7 7-7 7"/></svg></a><a class="row" href="#places">拍摄足迹<svg viewBox="0 0 32 18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.34"><path d="M1 9h30m-7 -7 7 7-7 7"/></svg></a><a class="row" href="#categories">作品分类<svg viewBox="0 0 32 18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.34"><path d="M1 9h30m-7 -7 7 7-7 7"/></svg></a><a class="row" href="#about">关于我<svg viewBox="0 0 32 18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.34"><path d="M1 9h30m-7 -7 7 7-7 7"/></svg></a></nav>
+</dialog>
+<dialog id="lightbox" aria-labelledby="collection">
+  <div class="bar row"><span id="collection"></span><button class="close" aria-label="关闭"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2 2L16 16M16 2L2 16"/></svg></button></div>
+  <div class="stage"></div>
+  <div class="bar row"><button class="prev" aria-label="上一件"><svg viewBox="0 0 32 18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.34"><path d="M1 9h30m-7 -7 7 7-7 7"/></svg></button><div class="caption" aria-live="polite"><h2></h2><small></small></div><button class="next" aria-label="下一件"><svg viewBox="0 0 32 18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.34"><path d="M1 9h30m-7 -7 7 7-7 7"/></svg></button></div>
+</dialog>
+<dialog id="immersive" aria-label="全景浏览">
+  <div class="bar row"><span id="scene"></span><button class="close" aria-label="退出全景"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2 2L16 16M16 2L2 16"/></svg></button></div>
+  <div class="modes"><button id="mode">小星球</button><button id="reset">复位</button><button id="switch">下一景 →</button></div>
+</dialog>
+<dialog id="shareBox" aria-label="分享作品集">
+  <button class="close" aria-label="关闭"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2 2L16 16M16 2L2 16"/></svg></button><h2>分享作品集</h2><p></p>
+  <input aria-label="访问链接" readonly><button id="copy">复制链接</button>
+</dialog>
+<div role="status" id="notice"></div>
+<script>
+function Sphere(canvas){
+const gl=canvas.getContext('webgl',{antialias:false,alpha:false,preserveDrawingBuffer:true,powerPreference:'low-power'})
+if(!gl) throw new Error('No WebGL')
+function compile(type,source){
+const s=gl.createShader(type)
+gl.shaderSource(s,source);gl.compileShader(s)
+if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s))
+return s
+}
+const vs=compile(gl.VERTEX_SHADER,'attribute vec2 pos; varying vec2 xy; void main(){xy=pos;gl_Position=vec4(pos,0.,1.);}')
+const fs=compile(gl.FRAGMENT_SHADER,`
+precision highp float;
+varying vec2 xy;
+uniform sampler2D image;
+uniform vec2 dim;
+uniform vec4 controls;
+uniform vec2 offset;
+uniform float rectify;
+const float tau=6.28318530718;
+vec2 turn(vec2 p,float a){float c=cos(a),s=sin(a);return vec2(c*p.x-s*p.y,s*p.x+c*p.y);}
+void main(){
+vec2 p=(xy-offset)*dim/min(dim.x,dim.y);
+p=turn(p,controls.w);
+float r=length(p)*controls.z;
+float s=mix(2.*atan(.5*r),atan(r),rectify);
+vec3 d=vec3(p/max(length(p),.00001)*sin(s),cos(s));
+d.zy=turn(d.zy,controls.y);
+float az=atan(d.x,d.z)/tau;
+float v=.5-asin(clamp(d.y,-1.,1.))*2./tau;
+vec2 uv=vec2(fract(az+controls.x),v);
+gl_FragColor=texture2D(image,uv);
+}`)
+const program=gl.createProgram()
+gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program)
+if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program))
+gl.useProgram(program)
+const buf=gl.createBuffer()
+gl.bindBuffer(gl.ARRAY_BUFFER,buf)
+gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW)
+const index=gl.getAttribLocation(program,'pos')
+gl.enableVertexAttribArray(index);gl.vertexAttribPointer(index,2,gl.FLOAT,false,0,0)
+const loc=key=>gl.getUniformLocation(program,key),params=['dim','controls','offset','rectify'].map(loc)
+const tex=gl.createTexture()
+gl.bindTexture(gl.TEXTURE_2D,tex)
+for(const name of ['TEXTURE_WRAP_S','TEXTURE_WRAP_T'])gl.texParameteri(gl.TEXTURE_2D,gl[name],gl.CLAMP_TO_EDGE)
+for(const name of ['TEXTURE_MIN_FILTER','TEXTURE_MAG_FILTER'])gl.texParameteri(gl.TEXTURE_2D,gl[name],gl.LINEAR)
+let loaded=false
+const set=im=>{
+gl.bindTexture(gl.TEXTURE_2D,tex)
+gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im);loaded=true
+}
+function draw([heading=.5,pitch=-40,zoom=1.3,roll=0,dx=0,dy=0,rectify=0]){
+ if(!loaded||gl.isContextLost())return
+ gl.viewport(0,0,canvas.width,canvas.height)
+ gl.uniform2f(params[0],canvas.width,canvas.height)
+ gl.uniform4f(params[1],heading,pitch*Math.PI/180,zoom,roll*Math.PI/180)
+ gl.uniform2f(params[2],dx,dy)
+ gl.uniform1f(params[3],rectify)
+ gl.drawArrays(gl.TRIANGLES,0,3)
+}
+return {draw,set,max:gl.getParameter(gl.MAX_TEXTURE_SIZE)}
+}
+</script>
+<script>
+// One renderer shared by the inline stereographic view and the immersive viewer.
+function createAtlas(motion) {
+  const orbit = document.querySelector('#orbit')
+  const planet = orbit.parentElement
+  const poster = orbit.querySelector('img')
+  const canvas = orbit.querySelector('canvas')
+  const dialog = document.querySelector('#immersive')
+  const label = dialog.querySelector('#scene')
+  const mode = dialog.querySelector('#mode')
+  const arc = planet.querySelector('.arc')
+  const pin = arc.querySelector('g')
+  const lead = arc.querySelector('path')
+  const scenes = [[53,'合肥 · 庐阳'],[4,'湖畔 · 晚霞'],[2,'城市 · 午后']]
+  const flat = document.createElement('div')
+  flat.className = 'strip'
+  const base = .55
+  const wide = 1 / .322
+  let renderer, scene = 0, frame = 0, ticket = 0, ready = false, view = null
+  let angle = 0, pitch = -90, scale = wide, rectify = 0, bird = true
+  let entered = false, touched = false, gesture, hintTimer, waiting
+  const clamp = (x,a,b)=>Math.min(b,Math.max(a,x))
+  const limited = navigator.hardwareConcurrency <= 4 || navigator.connection?.saveData
+  const imageURL = index=>'media/atlas/sphere'+scenes[index][0]+'.webp'
+  const home = ()=>{pitch=-90; scale=wide; rectify=0; bird=true}
+  function size() {
+    const box = {width:canvas.clientWidth,height:canvas.clientHeight}
+    if (!box.width || !box.height) return
+    const ratio = Math.min(devicePixelRatio, (limited ? 950 : 1680)/Math.max(box.width,box.height))
+    const w=Math.round(box.width*ratio), h=Math.round(box.height*ratio)
+    if(canvas.width!==w || canvas.height!==h){canvas.width=w;canvas.height=h}
+    draw()
+  }
+  function draw(){
+    const heading = base-angle/360
+    if(ready && renderer) renderer.draw([heading,pitch,scale,0,0,0,rectify])
+    if(dialog.open){
+      if(flat.isConnected) flat.style.backgroundPosition = (innerWidth/2-heading*2*innerHeight)+'px center'
+      return
+    }
+    if(!ready || !renderer) poster.style.transform='rotate('+angle+'deg)'
+    orbit.setAttribute('aria-valuenow', Math.round((angle%360+360)%360))
+    const r=angle*Math.PI/180, x=195+37*Math.cos(r)+93*Math.sin(r), y=210+37*Math.sin(r)-93*Math.cos(r)
+    pin.setAttribute('transform','translate('+(x-232)+' '+(y-117)+')')
+    lead.setAttribute('d','M'+x+' '+y+'L266 62H295')
+    lead.style.opacity=String(clamp((x-142)/64,0,1)*clamp((236-y)/66,0,1))
+  }
+  function stop(){cancelAnimationFrame(frame); frame=0
+    if(dialog.open && rectify>0 && rectify<1){pitch=bird?-90:-9;rectify=bird?0:1;scale=bird?wide:.82}
+  }
+  function ease(duration,step,done){
+    stop()
+    const start=performance.now()
+    function tick(now){
+      const p=motion.matches ? 1 : clamp((now-start)/duration,0,1)
+      step(p*p*(3-2*p))
+      draw()
+      if(p<1) frame=requestAnimationFrame(tick)
+      else{frame=0; done?.()}
+    }
+    tick(start)
+  }
+  function project(top){
+    const from=[pitch,scale,rectify], to=top?[-90,wide,0]:[-9, .82, 1]
+    bird=top
+    mode.textContent=top?'平视':'小星球'
+    ease(880,t=>{[pitch,scale,rectify]=to.map((end,i)=>from[i]+(end-from[i])*t)})
+  }
+  function fallback(){
+    ready=false
+    renderer=null
+    canvas.style.visibility='hidden'
+    if(dialog.open){
+      flat.style.backgroundImage='url("'+imageURL(scene)+'")'
+      dialog.prepend(flat)
+      mode.hidden=true;flat.style.touchAction='none'
+    }
+    draw()
+  }
+  async function load(index){
+    const id=++ticket
+    scene=index
+    label.textContent=scenes[index][1]
+    try {
+      if(!renderer) renderer=Sphere(canvas)
+      const im=new Image()
+      im.src=imageURL(index)
+      await im.decode()
+      if(id!==ticket)return
+      if(im.width>renderer.max){
+        const small=document.createElement('canvas')
+        small.width=renderer.max;small.height=renderer.max/2
+        small.getContext('2d').drawImage(im,0,0,small.width,small.height)
+        renderer.set(small)
+      }else renderer.set(im)
+      ready=true
+      flat.remove()
+      mode.hidden=false
+      canvas.style.visibility='visible'
+      size()
+    }catch(e){ if(id===ticket)fallback() }
+  }
+  function prepare(){
+    if(!waiting) waiting=load(0)
+    return waiting
+  }
+  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback()})
+  canvas.addEventListener('webglcontextrestored',()=>{waiting=load(scene)})
+  const nearby=new IntersectionObserver(entries=>{
+    if(entries[0].isIntersecting){prepare();nearby.disconnect()}
+  },{rootMargin:'280px'})
+  nearby.observe(planet)
+  const visible=new IntersectionObserver(entries=>{
+    if(!entries[0].isIntersecting){if(!dialog.open)stop();return}
+    if(entered)return
+    entered=true
+    planet.classList.add('hint')
+    hintTimer=setTimeout(()=>planet.classList.remove('hint'),4200)
+  },{threshold:.52})
+  visible.observe(planet)
+  new ResizeObserver(size).observe(canvas)
+  function use(){touched=true;clearTimeout(hintTimer);planet.classList.remove('hint');stop()}
+  function inertia(velocity){
+    if(motion.matches || Math.abs(velocity)<.018)return
+    const start=angle, delta=clamp(velocity,-.68,.68)*185
+    const before=performance.now()
+    function coast(now){
+      const t=(now-before)/185
+      angle=start+delta*(1-Math.exp(-t))
+      draw()
+      if(t<4.7)frame=requestAnimationFrame(coast)
+    }
+    frame=requestAnimationFrame(coast)
+  }
+  function drag(el){
+    el.addEventListener('pointerdown',e=>{
+      if(!e.isPrimary || e.button!==0 || (el===canvas && !dialog.open))return
+      use()
+      gesture={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,v:0,dx:0}
+      el.setPointerCapture(e.pointerId)
+    })
+    el.addEventListener('pointermove',e=>{
+      if(el===canvas && !dialog.open)return
+      const g=gesture
+      if(!g || g.id!==e.pointerId)return
+      const dx=e.clientX-g.x,dy=e.clientY-g.y,dt=Math.max(8,e.timeStamp-g.t)
+      if(!dialog.open && !g.dx && (Math.abs(dx)<4 || Math.abs(dx)<Math.abs(dy)))return
+      const turn=dx*(dialog.open && !bird ? .19 : .54)
+      angle+=turn
+      if(dialog.open && !bird)pitch=clamp(pitch+dy*.18,-85,85)
+      g.v=.38*g.v+.62*turn/dt; g.dx+=Math.abs(dx)
+      g.x=e.clientX;g.y=e.clientY;g.t=e.timeStamp
+      draw()
+    })
+    el.addEventListener('pointerup',e=>{
+      if(!gesture || gesture.id!==e.pointerId)return
+      if(e.timeStamp-gesture.t<90 && gesture.dx>4)inertia(gesture.v)
+      gesture=null
+    })
+    el.addEventListener('lostpointercapture',()=>gesture=null)
+  }
+  drag(orbit);drag(flat);drag(canvas)
+  function keys(e){
+    if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return
+    e.preventDefault();use()
+    const from=angle,offset=e.key==='ArrowLeft'?-24:24
+    ease(240,t=>angle=from+offset*t)
+  }
+  orbit.onkeydown=dialog.onkeydown=keys
+  dialog.querySelector('.close').onclick=()=>dialog.close()
+  mode.onclick=()=>project(!bird)
+  dialog.querySelector('#reset').onclick=()=>{
+    const from=angle,offset=Math.round(angle/360)*360-from,initial=pitch
+    ease(400,t=>{angle=from+offset*t;pitch=initial+((bird?-90:-9)-initial)*t})
+  }
+  dialog.querySelector('#switch').onclick=()=>{
+    stop();angle=0;load((scene+1)%scenes.length)
+  }
+  dialog.onclose=()=>{
+    stop();gesture=null;flat.remove()
+    orbit.append(canvas)
+    angle=view??0;home();view=null
+    if(scene!==0){canvas.style.visibility='hidden';ready=false;waiting=load(0)}
+    size()
+  }
+  async function open(){
+    use();view=angle
+    dialog.showModal()
+    dialog.prepend(canvas)
+    size()
+    await prepare()
+    if(!dialog.open)return
+    if(!renderer){fallback();return}
+    project(false)
+  }
+  return {open,scroll(turn){
+    if(touched || dialog.open || motion.matches || angle===turn)return
+    angle=turn;draw()
+  }}
+}
+</script>
+<script>
+const $=s=>document.querySelector(s)
+const all=s=>[...document.querySelectorAll(s)]
+const motion=matchMedia('(prefers-reduced-motion: reduce)')
+const atlas=createAtlas(motion)
+const base='media/atlas/'
+const image=k=>base+k+'.webp'
+const films=[
+  ['ring9','日落转了一圈','合肥 · 逍遥津','10.17　16:54',37.2,base+'gold.mp4'],
+  ['p603','山顶的第一束光','饭甄尖','10.12　06:17',52,base+'vista.mp4'],
+  ['sunset20','江面拾光','芜湖 · 云龙窝','12.05　16:38',61,'media/wuhu.mp4'],
+  ['city39','悬日','城市上空','07.21　19:11',55,base+'build.mp4']
+]
+const collections={
+  '作品选集':['p597','p603','sunset20','city39','angel24','city29'],
+  '摄影':['r614','redsun','p597','angel23','avenue','city23','mist42'],
+  '镜头背后':['camera','focus','skate','mist42'],
+  '航拍':['beacon','angel10','ring9','p687','wuhu','wulidun','lake'],
+  '穿越机':['beiyan'],
+  'AI 影像':['foam','lake','beiyan'],
+  '合肥':['avenue','ring9','r614','city29','wulidun','beiyan'],
+  '芜湖':['sunset20','wuhu'],
+  '安庆':['angel10','angel24','angel23'],
+  '巢湖':['beacon','lake']
+}
+const works={
+  camera:['取景','哈苏 · 镜中人像'],
+  focus:['对焦','哈苏 · 镜中人像'],
+  skate:['湖边慢行','07.06 · 暮色'],
+  redsun:['落在山脊上','10.23　17:27'],
+  avenue:['城市亮灯以后','09.15　18:46'],
+  beacon:['驶过灯塔','巢湖 · 07.05　19:26',66,base+'beacon.mp4'],
+  p597:['群山醒来','饭甄尖',74],
+  p603:['山顶的第一束光','饭甄尖',44,base+'vista.mp4'],
+  sunset20:['江面拾光','芜湖 · 云龙窝',61,'media/wuhu.mp4'],
+  city39:['悬日','07.21　19:11',55,base+'build.mp4'],
+  angel24:['蓝调时刻','安庆 · 长江大桥',42],
+  city29:['入夜','合肥 · 五里墩',51],
+  r614:['与落日擦肩','合肥 · 逍遥津'],angel23:['弦','安庆 · 长江大桥'],
+  city23:['交错','合肥 · 五里墩'],mist42:['等风','牛草山'],
+  angel10:['江上行舟','安庆 · 长江大桥'],
+  ring9:['日落转了一圈','合肥 · 逍遥津',37.2,base+'gold.mp4'],
+  p687:['群山之间','饭甄尖'],
+  wuhu:['江面与桥','芜湖',50,base+'wuhu-bridge-hero.mp4',image('wuhu-bridge-hero-1080p')],
+  wulidun:['车流','合肥 · 五里墩',50,'media/wulidun.mp4','media/wulidun.jpg'],
+  lake:['灯塔','巢湖 · 实拍',50,base+'chaohu-lighthouse.mp4',image('chaohu-lighthouse-1080p')],
+  beiyan:['贴着花梢飞过','北雁湖 · 实拍',50,'media/beiyan.mp4','media/beiyan.jpg'],
+  foam:['花浪','AI 实验 · 巢湖灯塔与北雁湖花海']
+}
+let noticeTimer
+function notify(text){
+  $('#notice').textContent=text
+  clearTimeout(noticeTimer)
+  noticeTimer=setTimeout(()=>$('#notice').textContent='',2400)
+}
+function swipe(element,go){
+  let start
+  element.addEventListener('touchstart',e=>{
+    start=e.touches.length===1 && !e.target.closest('button')?e.touches[0]:null
+  },{passive:true})
+  element.addEventListener('touchcancel',()=>start=null)
+  element.addEventListener('touchend',e=>{
+    if(!start)return
+    const end=e.changedTouches[0],dx=end.clientX-start.clientX,dy=end.clientY-start.clientY
+    start=null
+    if(Math.abs(dx)>46 && Math.abs(dx)>Math.abs(dy)*1.65)go(dx<0?1:-1)
+  },{passive:true})
+}
+const hero=$('.hero'),lens=$('.lens'),film=$('#film'),play=$('.play')
+let selected=0, coverID=0
+function playing(on){
+  play.classList.toggle('on',on)
+  play.setAttribute('aria-label',on?'暂停短片':'播放短片')
+}
+function activate(index,autoplay=false){
+  const id=++coverID
+  selected=(index+films.length)%films.length
+  const [key,title,place,time,x,url]=films[selected]
+  const picture=$('.lens picture')
+  film.pause();playing(false)
+  lens.classList.remove('live')
+  film.removeAttribute('src');film.load()
+  const next=document.createElement('picture')
+  const im=new Image()
+  im.alt=place+' · '+title
+  im.src=image(key); im.style.objectPosition=x+'% center'
+  next.append(im)
+  next.style.opacity='0'
+  im.decode().then(()=>{
+    if(coverID!==id)return
+    picture.before(next)
+    next.style.opacity='1'
+    picture.style.opacity='0'
+    setTimeout(()=>picture.remove(),450)
+  }).catch(()=>{})
+  $('.loc span').textContent=place
+  $('.loc time').textContent=time
+  $('.details h1').textContent=title
+  $('#count').textContent='0'+(selected+1)
+  all('.progress button').forEach((b,i)=>b.setAttribute('aria-current',i===selected))
+  if(autoplay)startFilm(url)
+}
+function startFilm(url){
+  film.style.objectPosition=films[selected][4]+'% center'
+  if(!film.hasAttribute('src'))film.src=url
+  film.play().catch(err=>{if(err.name!=='AbortError')notify('短片暂时无法播放，请重试')})
+}
+film.onplaying=()=>{lens.classList.add('live');playing(true)}
+film.onpause=()=>playing(false)
+play.onclick=()=>film.paused?startFilm(films[selected][5]):film.pause()
+films.forEach(([,title],i)=>{
+  const b=document.createElement('button')
+  b.setAttribute('aria-label','切换至'+title)
+  b.setAttribute('aria-current',i===0)
+  b.onclick=()=>{if(i!==selected)activate(i,!film.paused)}
+  $('.progress').append(b)
+})
+swipe(hero,d=>activate(selected+d,!film.paused))
+new IntersectionObserver(([entry])=>{if(!entry.isIntersecting)film.pause()}).observe(hero)
+document.addEventListener('visibilitychange',()=>{if(document.hidden){film.pause();$('.stage video')?.pause()}})
+const box=$('#lightbox'),stage=$('.stage')
+let group=[],current=0
+function show(index){
+  current=(index+group.length)%group.length
+  const key=group[current], [title,where,,src,poster]=works[key]
+  $('.caption h2').textContent=title
+  $('.caption small').textContent=where+(group.length>1?'　'+(current+1)+' / '+group.length:'')
+  all('#lightbox .bar:last-child button').forEach(btn=>btn.style.visibility=group.length>1?'visible':'hidden')
+  if(src){
+    const player=document.createElement('video')
+    player.controls=true;player.playsInline=true;player.muted=true;player.loop=true
+    player.setAttribute('aria-label',title)
+    player.setAttribute('x5-playsinline','')
+    player.setAttribute('webkit-playsinline','')
+    player.poster=poster||image(key)
+    player.src=src
+    stage.replaceChildren(player)
+    player.play().catch(()=>{})
+  }else{
+    const im=new Image()
+    im.src=image(key);im.alt=where+' · '+title
+    if(['camera','focus','skate','mist42'].includes(key)){
+      im.className='personal'
+      im.style.setProperty('--subject',({camera:'65%',focus:'53%',skate:'43%',mist42:'14%'})[key])
+      im.onclick=()=>im.classList.toggle('uncropped')
+    }
+    stage.replaceChildren(im)
+  }
+}
+function openWorks(name,index=0){
+  film.pause()
+  if(name==='全景'){atlas.open();return}
+  group=collections[name]
+  $('#collection').textContent=name
+  box.showModal()
+  show(index)
+}
+box.onclose=()=>stage.replaceChildren()
+$('.prev').onclick=()=>show(current-1)
+$('.next').onclick=()=>show(current+1)
+box.onkeydown=e=>{
+  if(e.target.tagName==='VIDEO')return
+  if(e.key==='ArrowRight')show(current+1)
+  if(e.key==='ArrowLeft')show(current-1)
+}
+swipe(stage,d=>{if(group.length>1)show(current+d)})
+collections['作品选集'].forEach((key,i)=>{
+  const [title,where,x]=works[key]
+  const b=document.createElement('button'),im=new Image()
+  im.alt=title+' · '+where;im.loading='lazy';im.decoding='async'
+  im.src=image(key+'-s')
+  im.style.objectPosition=x+'% 50%'
+  b.append(im);b.onclick=()=>openWorks('作品选集',i)
+  $('.pairs').append(b)
+})
+all('.item').forEach(b=>b.onclick=()=>openWorks(b.querySelector('span').textContent))
+all('.browse button').forEach(b=>b.onclick=()=>openWorks(b.textContent))
+$('.view360').onclick=()=>openWorks('全景')
+$('#menu').onclick=()=>{film.pause();$('#nav').showModal()}
+all('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close())
+all('nav a').forEach(a=>a.onclick=()=>$('#nav').close())
+for(const d of [$('#nav'),$('#shareBox')])d.onclick=e=>{
+  const r=d.getBoundingClientRect()
+  if(e.target===d && (e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))d.close()
+}
+$('#behind').onclick=()=>openWorks('镜头背后')
+$('#share').onclick=async()=>{
+  const url=document.querySelector('link[rel=canonical]').href
+  $('#shareBox p').textContent=/MicroMessenger/i.test(navigator.userAgent)
+    ? '点微信右上角「…」发送给朋友，或复制下方链接。'
+    : '复制链接，分享这组影像。'
+  $('#shareBox input').value=url
+  $('#shareBox').showModal()
+}
+$('#copy').onclick=async()=>{
+  const input=$('#shareBox input')
+  input.focus();input.select();input.setSelectionRange(0,input.value.length)
+  try{
+    if(navigator.clipboard)await navigator.clipboard.writeText(input.value)
+    else if(!document.execCommand('copy'))throw Error()
+    $('#shareBox').close();notify('已复制预览链接')
+  }catch{$('#shareBox p').textContent='请长按下方链接复制。'}
+}
+
+// Keep native momentum. Each crop is tied to its own distance from the viewport centre.
+const gallery=all('.pairs img'),author=$('.portrait'),world=$('.planet')
+const simple=(navigator.hardwareConcurrency<=4 || navigator.connection?.saveData)
+const elements=[hero,...gallery.map(im=>im.parentElement),world,author.parentElement]
+let layout=[],pending=false
+const clamp=(v,min=0,max=1)=>Math.max(min,Math.min(v,max))
+function measure(){
+  // Anchor a feathered fill to the lit cheek in the uncropped 4000 × 2250 photo.
+  const w=author.clientWidth, h=author.clientHeight
+  const scale=Math.max(w/4000,h/2250)
+  const wide=matchMedia('(min-width:760px)').matches
+  const x=(w-4000*scale)*(wide ? .5 : .11)+952*scale
+  const y=(h-2250*scale)*(wide ? .42 : .5)+936*scale
+  author.style.setProperty('--face','radial-gradient(ellipse '+113*scale+'px '+112*scale+'px at '+x+'px '+y+'px,black 5%,#0009 49%,transparent 100%)')
+  layout=elements.map(el=>{
+    const r=el.getBoundingClientRect()
+    return [r.top+scrollY,r.height]
+  })
+  requestPaint()
+}
+function requestPaint(){
+  if(!pending){pending=true;requestAnimationFrame(render)}
+}
+function render(){
+  pending=false
+  if(motion.matches){
+    for(const el of [lens,author,world,...gallery,$('.details')])el.style.transform=''
+    return
+  }
+  const y=scrollY,h=innerHeight
+  const [top,height]=layout[0]
+  if(y<top+height+200){
+    const p=clamp((y-top)/height)
+    lens.style.transform='translate3d(0,'+p*height*.26+'px,0) scale('+(1+p*(simple ? .06 : .16))+')'
+    $('.details').style.transform='translate3d(0,'+p*34+'px,0)'
+  }
+  for(let i=1;i<layout.length;i++){
+    const [start,size]=layout[i],dy=start-y
+    if(dy>h+160 || dy+size < -160)continue
+    const pos=clamp((dy*2+size-h)/(size+h),-1,1)
+    if(i<=gallery.length){
+      const travel=simple ? .02 : i%2 ? .06 : .094
+      gallery[i-1].style.transform='translate3d(0,'+(-pos*travel*size)+'px,0) scale('+(1+travel*2*Math.abs(pos))+')'
+    }else if(i===gallery.length+1){
+      const approach=clamp(pos*1.5)
+      atlas.scroll(approach*-30)
+      world.style.transform='scale('+(1-.14*approach)+')'
+    }else{
+      author.style.transform='translate3d(0,'+(-pos*.073*size)+'px,0) scale('+(1+.15*Math.abs(pos))+')'
+    }
+  }
+}
+const observer=new ResizeObserver(measure)
+elements.forEach(el=>observer.observe(el))
+window.addEventListener('scroll',requestPaint,{passive:true})
+window.addEventListener('resize',measure)
+motion.addEventListener('change',measure)
+measure()
+</script>
+</body>
+</html>
