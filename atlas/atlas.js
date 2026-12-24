@@ -202,15 +202,20 @@ film.onplaying=()=>{
 }
 film.onpause=()=>{if(film.paused&&!film.error && requested)stopFilm()}
 play.onclick=()=>requested?stopFilm():startFilm(films[selected][5])
-if(portrait.matches && !navigator.connection?.saveData){
-  // This request is optional and never blocks the document or the HD player.
-  window.addEventListener('load',()=>{
-    if(requested||selected||document.hidden||scrollY>=innerHeight)return
-    fetch(base+'intro.mp4',{priority:'low'}).then(r=>r.ok?r.blob():null)
-      .then(blob=>{if(blob?.type==='video/mp4')previewURL=URL.createObjectURL(blob)})
-      .catch(()=>{})
-  },{once:true})
+// The first seconds arrive at the end of the HTML, after the controls are active.
+function attachOpener(){
+  const node=document.getElementById('film-sample')
+  if(!node || !portrait.matches)return
+  const data=Uint8Array.from(atob(node.textContent),ch=>ch.charCodeAt(0))
+  previewURL=URL.createObjectURL(new Blob([data],{type:'video/mp4'}))
+  node.remove()
+  if(requested && selected===0 && !lens.classList.contains('live') && !lens.classList.contains('previewing')){
+    closeProxy()
+    bufferTimer=setTimeout(runPreview,250)
+  }
 }
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',attachOpener,{once:true})
+else attachOpener()
 films.forEach(([,title],i)=>{
   const b=document.createElement('button')
   b.setAttribute('aria-label','切换至'+title)
@@ -322,9 +327,11 @@ const nearbyGallery=new IntersectionObserver(entries=>{
     target.src=target.dataset.source
     nearbyGallery.unobserve(target)
   }
-},{rootMargin:'360px'})
+},{rootMargin:'48px 0px 70px'})
 all('img[data-source]').forEach(im=>{
   im.decoding='async'
+  const key=im.dataset.source.split('/').pop().split('.')[0]
+  if(key.endsWith('-thumb'))previewFrame(im,key)
   nearbyGallery.observe(im)
 })
 collections['作品选集'].forEach((key,i)=>{

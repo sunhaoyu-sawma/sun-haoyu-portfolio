@@ -16,6 +16,7 @@ function createAtlas(motion) {
   flat.className = 'strip'
   const base = .55
   const wide = 1 / .322
+  let pendingTexture
   let renderer, scene = 0, frame = 0, ticket = 0, ready = false, view = null
   let angle = 0, pitch = -90, scale = wide, rectify = 0, bird = true
   let entered = false, touched = false, gesture, hintTimer, waiting
@@ -88,15 +89,19 @@ function createAtlas(motion) {
   }
   async function load(index){
     const id=++ticket
+    if(pendingTexture){pendingTexture.removeAttribute('src');pendingTexture=null}
     scene=index
     label.textContent=scenes[index][2]||scenes[index][1]
     const display=()=>{tag.textContent=scenes[index][1];change.hidden=false;poster.remove()}
     let full=false
     async function paint(src){
       const im=new Image()
+      pendingTexture=im
+      im.fetchPriority=src===imageURL(index) && !dialog.open?'low':'high'
       im.src=src
       await im.decode()
       if(id!==ticket || !renderer || full)return
+      pendingTexture=null
       if(im.width>renderer.max){
         const small=document.createElement('canvas')
         small.width=renderer.max;small.height=renderer.max/2
@@ -115,9 +120,11 @@ function createAtlas(motion) {
       if(!renderer) renderer=Sphere(canvas)
       // Keep the initial projection interactive while the 4K texture is in flight.
       try { await paint(previews[index]) }
-      catch { await paint(imageURL(index)); return }
+      catch { if(id===ticket)await paint(imageURL(index)); return }
       if(id===ticket){
-        const enhance=()=>{if(ticket===id)paint(imageURL(index)).catch(()=>{})}
+        const enhance=()=>{if(ticket===id)paint(imageURL(index)).catch(()=>{
+          if(ticket===id && dialog.open)setTimeout(()=>{if(ticket===id)paint(imageURL(index)).catch(()=>{})},1000)
+        })}
         if(dialog.open || touched)enhance()
         else setTimeout(enhance,400)
       }
