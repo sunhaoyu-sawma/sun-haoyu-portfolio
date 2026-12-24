@@ -14,7 +14,9 @@ h2{font-size:clamp(21px,2.2vw,32px);line-height:1.4;letter-spacing:1.5px}
 .hero,footer,.places,.pairs button{overflow:hidden;position:relative}
 .hero{height:100vh;height:100svh;min-height:410px;touch-action:pan-y pinch-zoom}
 .lens,.lens>* , .hero:after,footer:after{position:absolute;inset:0}
-.lens{transform-origin:45% 45%}
+.lens{transform-origin:45% 45%;background:url("media/atlas/first.webp") 37.2% 50% / cover}
+@media(max-aspect-ratio:74/100){.lens{background-image:url("media/atlas/first-mobile.webp")}}
+@media(orientation:landscape) and (max-height:500px){.lens{background-position:50% 52%}}
 .lens picture{transition:opacity .35s}
 .lens img,.lens video{object-position:var(--x,37.2%) 50%}
 .lens video{opacity:0;transition:opacity .38s}

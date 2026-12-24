@@ -101,7 +101,9 @@ function activate(index,autoplay=false){
 }
 function startFilm(url){
   film.style.objectPosition=films[selected][4]+'% center'
-  if(!film.hasAttribute('src'))film.src=url
+  const portrait=matchMedia('(max-aspect-ratio: 3/5)').matches
+  const source=portrait ? base+['gold','vista','wuhu','build'][selected]+'-phone.mp4' : url
+  if(film.getAttribute('src')!==source)film.src=source
   film.play().catch(err=>{if(err.name!=='AbortError')notify('短片暂时无法播放，请重试')})
 }
 film.onplaying=()=>{lens.classList.add('live');playing(true)}
@@ -197,7 +199,7 @@ $('#copy').onclick=async()=>{
   try{
     if(navigator.clipboard)await navigator.clipboard.writeText(input.value)
     else if(!document.execCommand('copy'))throw Error()
-    $('#shareBox').close();notify('已复制预览链接')
+    $('#shareBox').close();notify('已复制作品集链接')
   }catch{$('#shareBox p').textContent='请长按下方链接复制。'}
 }
 

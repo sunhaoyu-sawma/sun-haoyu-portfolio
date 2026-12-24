@@ -20,6 +20,8 @@ function createAtlas(motion) {
   let entered = false, touched = false, gesture, hintTimer, waiting
   const clamp = (x,a,b)=>Math.min(b,Math.max(a,x))
   const limited = navigator.hardwareConcurrency <= 4 || navigator.connection?.saveData
+  canvas.style.visibility='hidden'
+  const previews=['media/atlas/quick53.webp','media/atlas/quick4.webp','media/atlas/quick2.webp']
   const imageURL = index=>'media/atlas/sphere'+scenes[index][0]+'.webp'
   const home = ()=>{pitch=-90; scale=wide; rectify=0; bird=true}
   function size() {
@@ -80,12 +82,11 @@ function createAtlas(motion) {
     const id=++ticket
     scene=index
     label.textContent=scenes[index][1]
-    try {
-      if(!renderer) renderer=Sphere(canvas)
+    async function paint(src){
       const im=new Image()
-      im.src=imageURL(index)
+      im.src=src
       await im.decode()
-      if(id!==ticket)return
+      if(id!==ticket || !renderer)return
       if(im.width>renderer.max){
         const small=document.createElement('canvas')
         small.width=renderer.max;small.height=renderer.max/2
@@ -97,6 +98,13 @@ function createAtlas(motion) {
       mode.hidden=false
       canvas.style.visibility='visible'
       size()
+    }
+    try {
+      if(!renderer) renderer=Sphere(canvas)
+      // Keep the initial projection interactive while the 4K texture is in flight.
+      try { await paint(previews[index]) }
+      catch { await paint(imageURL(index)); return }
+      if(id===ticket)paint(imageURL(index)).catch(()=>{})
     }catch(e){ if(id===ticket)fallback() }
   }
   function prepare(){
