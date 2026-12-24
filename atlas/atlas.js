@@ -21,7 +21,7 @@ const films=[
 ]
 const collections={
   '作品选集':['p597','p603','sunset20','city39','angel24','city29'],
-  '摄影':['r614','redsun','p597','angel23','avenue','city23','mist42'],
+  '摄影':['r614','redsun','p597','angel23','avenue','city23','hkbay','sztower','mist42'],
   '镜头背后':['focus','skate','mist42'],
   '航拍':['beacon','angel10','ring9','p687','wuhu','wulidun','lake'],
   '穿越机':['beiyan'],
@@ -29,9 +29,28 @@ const collections={
   '合肥':['avenue','ring9','r614','city29','wulidun','beiyan'],
   '芜湖':['sunset20','wuhu'],
   '安庆':['angel10','angel24','angel23'],
-  '巢湖':['beacon','lake']
+  '巢湖':['beacon','lake'],
+  '南京':['njsnow','njgate','njwalk'],
+  '深圳':['szblue','sztower','szmist'],
+  '香港':['hkbay','hkarch'],
+  '吉隆坡':['klmist','klclose','klblue'],
+  '新加坡':['bay','sgsky','sgpark']
 }
 const works={
+  klmist:['云里的双子塔','吉隆坡 · 马来西亚'],
+  klclose:['银色的轮廓','吉隆坡 · 马来西亚'],
+  klblue:['蓝调水岸','吉隆坡 · 马来西亚'],
+  bay:['鱼尾狮','新加坡 · 滨海湾'],
+  sgsky:['沿着海湾走','新加坡 · 滨海湾'],
+  sgpark:['路牌上方','新加坡 · 市中心'],
+  hkbay:['雾里的维港','香港 · 维多利亚港'],
+  hkarch:['抬头看尖沙咀','香港 · 尖沙咀'],
+  szblue:['灯亮到楼下','深圳 · 福田'],
+  szmist:['山在城后','深圳'],
+  sztower:['雨云下的平安金融中心','深圳 · 福田'],
+  njsnow:['雪中的城门','南京'],
+  njgate:['林间一角','南京'],
+  njwalk:['檐上落雪','南京'],
   focus:['对焦','哈苏 · 镜中人像'],
   skate:['湖边慢行','07.06 · 暮色'],
   redsun:['落在山脊上','10.23　17:27'],
@@ -85,13 +104,13 @@ function activate(index,autoplay=false){
   selected=(index+films.length)%films.length
   const [key,title,place,time,x,url]=films[selected]
   const picture=$('.lens picture')
-  film.pause();playing(false)
+  stopFilm();playing(false)
   lens.classList.remove('live')
   film.removeAttribute('src');film.load()
   const next=document.createElement('picture')
   const im=new Image()
   im.alt=place+' · '+title
-  im.src=image(key); im.style.objectPosition=x+'% center'
+  im.fetchPriority='high'; im.src=image(key); im.style.objectPosition=x+'% center'
   previewFrame(im,key)
   next.append(im)
   next.style.opacity='0'
@@ -111,62 +130,108 @@ function activate(index,autoplay=false){
   all('.progress button').forEach((b,i)=>b.setAttribute('aria-current',i===selected))
   if(autoplay)startFilm(url)
 }
-let bufferTimer, lowBandwidth=false, firstFilmURL
-function firstFilm(){
-  const data=document.getElementById('first-film')?.textContent
-  if(!data)return base+'gold-fast.mp4'
-  if(!firstFilmURL){
-    const bytes=Uint8Array.from(atob(data),ch=>ch.charCodeAt(0))
-    firstFilmURL=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}))
+// Keep HD in the original, user-activated video. A stalled connection can
+// show a local preview above it, without interrupting native range requests.
+const portrait=matchMedia('(max-aspect-ratio: 3/5)')
+const proxy=film.cloneNode(false)
+proxy.removeAttribute('id')
+proxy.className='proxy'
+proxy.setAttribute('aria-hidden','true')
+proxy.muted=true
+lens.append(proxy)
+let bufferTimer,requested=false,previewURL
+function closeProxy(){
+  clearTimeout(bufferTimer)
+  lens.classList.remove('previewing')
+  if(proxy.hasAttribute('src')){
+    proxy.pause();proxy.removeAttribute('src');proxy.load()
   }
-  return firstFilmURL
+}
+function stopFilm(){
+  requested=false
+  film.pause();closeProxy();playing(false)
+}
+function runPreview(){
+  if(!requested || !portrait.matches || document.hidden || lens.classList.contains('live') || proxy.hasAttribute('src'))return
+  proxy.style.objectPosition=film.style.objectPosition
+  proxy.src=selected===0?(previewURL||base+'intro.mp4'):base+['','vista','wuhu','build'][selected]+'-lite.mp4'
+  proxy.play().catch(()=>{if(film.error)stopFilm()})
+}
+proxy.onplaying=()=>{
+  if(requested && !lens.classList.contains('live')){
+    lens.classList.add('previewing')
+    playing(true)
+  }
 }
 function startFilm(url){
   film.style.objectPosition=films[selected][4]+'% center'
-  const portrait=matchMedia('(max-aspect-ratio: 3/5)').matches
-  clearTimeout(bufferTimer)
-  const stem=base+['gold','vista','wuhu','build'][selected]
-  const compact=()=>selected===0?firstFilm():stem+'-lite.mp4'
-  const useCompact=portrait && (lowBandwidth || navigator.connection?.saveData)
-  const source=portrait ? (useCompact?compact():stem+'-phone.mp4') : url
+  const src=portrait.matches?base+['gold','vista','wuhu','build'][selected]+'-phone.mp4':url
   const id=coverID
-  function load(src){
-    if(film.getAttribute('src')!==src)film.src=src
-    play.setAttribute('aria-busy','true')
-    film.play().catch(err=>{
-      if(id!==coverID || err.name==='AbortError' || film.getAttribute('src')!==src)return
-      clearTimeout(bufferTimer)
-      if(portrait && src!==compact() && err.name!=='NotAllowedError'){load(compact());return}
-      playing(false)
-      notify('短片暂时无法播放，请重试')
-    })
-  }
-  load(source)
-  if(portrait && !useCompact){
-    bufferTimer=setTimeout(()=>{
-      if(id!==coverID || film.paused || film.currentTime>0 || document.hidden)return
-      lowBandwidth=true
-      load(compact())
-    },3200)
-  }
+  requested=true
+  if(film.error || film.getAttribute('src')!==src)film.src=src
+  film.muted=true
+  play.setAttribute('aria-busy','true')
+  film.play().catch(err=>{
+    if(id!==coverID || !requested || err.name==='AbortError')return
+    if(portrait.matches && err.name!=='NotAllowedError'){
+      runPreview()
+      notify('高清短片加载失败，点击暂停后可重试')
+    }else{
+      stopFilm();notify('短片暂时无法播放，请重试')
+    }
+  })
+  clearTimeout(bufferTimer)
+  if(portrait.matches)bufferTimer=setTimeout(runPreview,previewURL && !selected?450:1500)
 }
-film.onwaiting=()=>{if(!film.paused)play.setAttribute('aria-busy','true')}
-film.onplaying=()=>{clearTimeout(bufferTimer);lens.classList.add('live');playing(true)}
-film.onpause=()=>playing(false)
-play.onclick=()=>film.paused?startFilm(films[selected][5]):film.pause()
+film.onwaiting=()=>{if(requested&&!lens.classList.contains('previewing'))play.setAttribute('aria-busy','true')}
+film.onplaying=()=>{
+  if(!requested){film.pause();return}
+  if(lens.classList.contains('previewing') && Number.isFinite(film.duration)){
+    const t=proxy.currentTime%film.duration
+    // Only seek if the HD data is already buffered at the preview position.
+    for(let i=0;i<film.buffered.length;i++){
+      if(film.buffered.start(i)<=t && t+.3<film.buffered.end(i) && Math.abs(t-film.currentTime)>.15){
+        film.currentTime=t
+        break
+      }
+    }
+  }
+  lens.classList.add('live')
+  closeProxy()
+  playing(true)
+}
+film.onpause=()=>{if(film.paused&&!film.error && requested)stopFilm()}
+play.onclick=()=>requested?stopFilm():startFilm(films[selected][5])
+if(portrait.matches && !navigator.connection?.saveData){
+  // This request is optional and never blocks the document or the HD player.
+  window.addEventListener('load',()=>{
+    if(requested||selected||document.hidden||scrollY>=innerHeight)return
+    fetch(base+'intro.mp4',{priority:'low'}).then(r=>r.ok?r.blob():null)
+      .then(blob=>{if(blob?.type==='video/mp4')previewURL=URL.createObjectURL(blob)})
+      .catch(()=>{})
+  },{once:true})
+}
 films.forEach(([,title],i)=>{
   const b=document.createElement('button')
   b.setAttribute('aria-label','切换至'+title)
   b.setAttribute('aria-current',i===0)
-  b.onclick=()=>{if(i!==selected)activate(i,!film.paused)}
+  b.onclick=()=>{if(i!==selected)activate(i,requested)}
   $('.progress').append(b)
 })
-swipe(hero,d=>activate(selected+d,!film.paused))
-new IntersectionObserver(([entry])=>{if(!entry.isIntersecting)film.pause()}).observe(hero)
-document.addEventListener('visibilitychange',()=>{if(document.hidden){film.pause();$('.stage video')?.pause()}})
+swipe(hero,d=>activate(selected+d,requested))
+new IntersectionObserver(([entry])=>{if(!entry.isIntersecting)stopFilm()}).observe(hero)
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopFilm();$('.stage video')?.pause()}})
 const box=$('#lightbox'),stage=$('.stage')
 let group=[],current=0
+let pendingPhoto
+function clearStage(){
+  const video=stage.querySelector('video')
+  if(video){video.pause();video.removeAttribute('src');video.load()}
+  if(pendingPhoto){pendingPhoto.removeAttribute('src');pendingPhoto=null}
+  stage.replaceChildren()
+}
 function show(index){
+  clearStage()
   current=(index+group.length)%group.length
   const key=group[current], [title,where,,src,poster]=works[key]
   $('.caption h2').textContent=title
@@ -179,12 +244,20 @@ function show(index){
     player.setAttribute('x5-playsinline','')
     player.setAttribute('webkit-playsinline','')
     player.poster=poster||image(key)
+    if(previews[key]){
+      player.style.background='center / contain no-repeat url("'+previews[key]+'")'
+      player.onplaying=()=>player.style.background=''
+    }
+    player.onerror=()=>{if(player.isConnected && player.hasAttribute('src')){
+      player.onclick=()=>{if(player.error){player.load();player.play().catch(()=>{})}}
+      notify('短片加载中断，请轻点播放重试')
+    }}
     player.src=src
     stage.replaceChildren(player)
     player.play().catch(()=>{})
   }else{
     const im=new Image()
-    im.src=previews[key]||image(key);im.alt=where+' · '+title
+    im.decoding='async';im.src=previews[key]||image(key);im.alt=where+' · '+title
     if(['focus','skate','mist42'].includes(key)){
       im.className='personal'
       if(key==='focus')im.classList.add('focus-portrait')
@@ -192,23 +265,30 @@ function show(index){
       im.onclick=()=>im.classList.toggle('uncropped')
     }
     if(previews[key]){
-      const large=new Image()
+      const large=pendingPhoto=new Image()
       large.fetchPriority='high'
       large.src=image(key)
-      large.decode().then(()=>{if(im.isConnected)im.src=large.src}).catch(()=>{})
+      large.decode().then(()=>{
+        if(im.isConnected && pendingPhoto===large){pendingPhoto=null;im.src=large.src}
+      }).catch(()=>{
+        if(pendingPhoto===large && im.isConnected){
+          notify('原图加载中断，正在重试')
+          im.src=image(key)
+        }
+      })
     }
     stage.replaceChildren(im)
   }
 }
 function openWorks(name,index=0){
-  film.pause()
+  stopFilm()
   if(name==='全景'){atlas.open();return}
   group=collections[name]
   $('#collection').textContent=name
   box.showModal()
   show(index)
 }
-box.onclose=()=>stage.replaceChildren()
+box.onclose=clearStage
 $('.prev').onclick=()=>show(current-1)
 $('.next').onclick=()=>show(current+1)
 box.onkeydown=e=>{
@@ -218,26 +298,54 @@ box.onkeydown=e=>{
 }
 swipe(stage,d=>{if(group.length>1)show(current+d)})
 // Avoid competing with the first film for bandwidth on small screens.
+if(location.protocol==='https:' && 'serviceWorker' in navigator){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}),{once:true})
+}
 const nearbyGallery=new IntersectionObserver(entries=>{
   for(const {target,isIntersecting} of entries)if(isIntersecting){
+    target.onerror=()=>{
+      if(target.dataset.grid){
+        target.previousElementSibling.removeAttribute('srcset')
+        target.removeAttribute('srcset')
+        target.removeAttribute('data-grid')
+        target.src=target.dataset.source
+      }else{
+        target.onerror=null
+        setTimeout(()=>{target.src=target.dataset.source},1200)
+      }
+    }
+    if(target.dataset.grid){
+      const source=target.previousElementSibling
+      source.srcset=target.dataset.grid+'-576.avif 576w, '+target.dataset.grid+'-960.avif 960w'
+      target.srcset=target.dataset.grid+'-576.webp 576w, '+target.dataset.grid+'-960.webp 960w'
+    }
     target.src=target.dataset.source
     nearbyGallery.unobserve(target)
   }
-},{rootMargin:'90px'})
+},{rootMargin:'360px'})
+all('img[data-source]').forEach(im=>{
+  im.decoding='async'
+  nearbyGallery.observe(im)
+})
 collections['作品选集'].forEach((key,i)=>{
   const [title,where,x]=works[key]
   const b=document.createElement('button'),im=new Image()
-  im.alt=title+' · '+where;im.loading='lazy';im.decoding='async'
-  im.dataset.source=image(key+'-s')
+  im.alt=title+' · '+where;im.decoding='async'
+  const picture=document.createElement('picture'),source=document.createElement('source')
+  source.type='image/avif'
+  im.sizes=source.sizes='(min-width:1160px) 364px, (min-width:760px) calc(33vw - 22px), calc(50vw - 15px)'
+  picture.append(source,im)
+  im.dataset.grid=base+key
+  im.dataset.source=image(key+'-576')
   im.style.objectPosition=x+'% 50%'
   previewFrame(im,key)
-  b.append(im);nearbyGallery.observe(im);b.onclick=()=>openWorks('作品选集',i)
+  b.append(picture);nearbyGallery.observe(im);b.onclick=()=>openWorks('作品选集',i)
   $('.pairs').append(b)
 })
 all('.item').forEach(b=>b.onclick=()=>openWorks(b.querySelector('span').textContent))
 all('.browse button').forEach(b=>b.onclick=()=>openWorks(b.textContent))
 $('.view360').onclick=()=>openWorks('全景')
-$('#menu').onclick=()=>{film.pause();$('#nav').showModal()}
+$('#menu').onclick=()=>{stopFilm();$('#nav').showModal()}
 all('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close())
 all('nav a').forEach(a=>a.onclick=()=>$('#nav').close())
 for(const d of [$('#nav'),$('#shareBox')])d.onclick=e=>{
@@ -266,7 +374,7 @@ $('#copy').onclick=async()=>{
 // Keep native momentum. Each crop is tied to its own distance from the viewport centre.
 const gallery=all('.pairs img'),author=$('.portrait'),world=$('.planet')
 const simple=(navigator.hardwareConcurrency<=4 || navigator.connection?.saveData)
-const elements=[hero,...gallery.map(im=>im.parentElement),world,author.parentElement]
+const elements=[hero,...gallery.map(im=>im.closest("button")),world,author.parentElement]
 let layout=[],pending=false
 const clamp=(v,min=0,max=1)=>Math.max(min,Math.min(v,max))
 function measure(){

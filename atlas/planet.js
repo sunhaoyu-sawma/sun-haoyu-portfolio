@@ -3,6 +3,7 @@ function createAtlas(motion) {
   const orbit = document.querySelector('#orbit')
   const planet = orbit.parentElement
   const poster = orbit.querySelector('img')
+  poster.remove()
   const canvas = orbit.querySelector('canvas')
   const dialog = document.querySelector('#immersive')
   const label = dialog.querySelector('#scene')
@@ -10,7 +11,7 @@ function createAtlas(motion) {
   const arc = planet.querySelector('.arc')
   const pin = arc.querySelector('g')
   const lead = arc.querySelector('path')
-  const scenes = [[53,'合肥 · 庐阳'],[4,'湖畔 · 晚霞'],[2,'城市 · 午后']]
+  const scenes = [[53,'合肥 · 庐阳'],[1,'花海','Avata 360 · 花海'],[54,'深圳','深圳 · 市民中心'],[62,'齐云山','齐云山 · 云海'],[4,'湖畔 · 晚霞'],[2,'城市 · 午后','Avata 360 · 城市午后']]
   const flat = document.createElement('div')
   flat.className = 'strip'
   const base = .55
@@ -21,7 +22,7 @@ function createAtlas(motion) {
   const clamp = (x,a,b)=>Math.min(b,Math.max(a,x))
   const limited = navigator.hardwareConcurrency <= 4 || navigator.connection?.saveData
   canvas.style.visibility='hidden'
-  const previews=['media/atlas/quick53.webp','media/atlas/quick4.webp','media/atlas/quick2.webp']
+  const previews=['media/atlas/quick53.webp',...scenes.slice(1).map(([id])=>'media/atlas/quick'+id+'.webp')]
   const imageURL = index=>'media/atlas/sphere'+scenes[index][0]+'.webp'
   const home = ()=>{pitch=-90; scale=wide; rectify=0; bird=true}
   function size() {
@@ -67,8 +68,15 @@ function createAtlas(motion) {
     mode.textContent=top?'平视':'小星球'
     ease(880,t=>{[pitch,scale,rectify]=to.map((end,i)=>from[i]+(end-from[i])*t)})
   }
+  const change=document.querySelector('#nextPlanet')
+  const tag=planet.querySelector('.pin')
   function fallback(){
+    orbit.prepend(poster)
+    if(!poster.getAttribute('src'))poster.src=poster.dataset.poster
+    change.hidden=true
+    tag.textContent=scenes[0][1]
     ready=false
+    poster.hidden=false
     renderer=null
     canvas.style.visibility='hidden'
     if(dialog.open){
@@ -81,18 +89,22 @@ function createAtlas(motion) {
   async function load(index){
     const id=++ticket
     scene=index
-    label.textContent=scenes[index][1]
+    label.textContent=scenes[index][2]||scenes[index][1]
+    const display=()=>{tag.textContent=scenes[index][1];change.hidden=false;poster.remove()}
+    let full=false
     async function paint(src){
       const im=new Image()
       im.src=src
       await im.decode()
-      if(id!==ticket || !renderer)return
+      if(id!==ticket || !renderer || full)return
       if(im.width>renderer.max){
         const small=document.createElement('canvas')
         small.width=renderer.max;small.height=renderer.max/2
         small.getContext('2d').drawImage(im,0,0,small.width,small.height)
         renderer.set(small)
       }else renderer.set(im)
+      full=src===imageURL(index)
+      display()
       ready=true
       flat.remove()
       mode.hidden=false
@@ -104,7 +116,11 @@ function createAtlas(motion) {
       // Keep the initial projection interactive while the 4K texture is in flight.
       try { await paint(previews[index]) }
       catch { await paint(imageURL(index)); return }
-      if(id===ticket)paint(imageURL(index)).catch(()=>{})
+      if(id===ticket){
+        const enhance=()=>{if(ticket===id)paint(imageURL(index)).catch(()=>{})}
+        if(dialog.open || touched)enhance()
+        else setTimeout(enhance,400)
+      }
     }catch(e){ if(id===ticket)fallback() }
   }
   function prepare(){
@@ -181,13 +197,14 @@ function createAtlas(motion) {
     ease(400,t=>{angle=from+offset*t;pitch=initial+((bird?-90:-9)-initial)*t})
   }
   dialog.querySelector('#switch').onclick=()=>{
-    stop();angle=0;load((scene+1)%scenes.length)
+    use();angle=0;view=0;waiting=load((scene+1)%scenes.length)
   }
+  change.onclick=dialog.querySelector('#switch').onclick
   dialog.onclose=()=>{
     stop();gesture=null;flat.remove()
     orbit.append(canvas)
     angle=view??0;home();view=null
-    if(scene!==0){canvas.style.visibility='hidden';ready=false;waiting=load(0)}
+    if(!renderer)waiting=null
     size()
   }
   async function open(){
