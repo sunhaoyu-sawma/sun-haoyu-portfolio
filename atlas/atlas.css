@@ -175,3 +175,5 @@ nav svg,.bar svg{width:23px}
 .play[aria-busy=true]:after{content:"";position:absolute;inset:-1px;border:2px solid transparent;border-top-color:#fff;border-radius:50%;animation:buffer 1s linear infinite}
 @keyframes buffer{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.play[aria-busy=true]:after{animation:none}}
+
+.stage img.focus-portrait{filter:url("#slate")}

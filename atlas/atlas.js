@@ -22,7 +22,7 @@ const films=[
 const collections={
   '作品选集':['p597','p603','sunset20','city39','angel24','city29'],
   '摄影':['r614','redsun','p597','angel23','avenue','city23','mist42'],
-  '镜头背后':['camera','focus','skate','mist42'],
+  '镜头背后':['focus','skate','mist42'],
   '航拍':['beacon','angel10','ring9','p687','wuhu','wulidun','lake'],
   '穿越机':['beiyan'],
   'AI 影像':['foam','lake','beiyan'],
@@ -32,7 +32,6 @@ const collections={
   '巢湖':['beacon','lake']
 }
 const works={
-  camera:['取景','哈苏 · 镜中人像'],
   focus:['对焦','哈苏 · 镜中人像'],
   skate:['湖边慢行','07.06 · 暮色'],
   redsun:['落在山脊上','10.23　17:27'],
@@ -112,20 +111,38 @@ function activate(index,autoplay=false){
   all('.progress button').forEach((b,i)=>b.setAttribute('aria-current',i===selected))
   if(autoplay)startFilm(url)
 }
+let bufferTimer, lowBandwidth=false
 function startFilm(url){
   film.style.objectPosition=films[selected][4]+'% center'
   const portrait=matchMedia('(max-aspect-ratio: 3/5)').matches
-  const source=portrait ? base+['gold','vista','wuhu','build'][selected]+'-phone.mp4' : url
-  if(film.getAttribute('src')!==source)film.src=source
-  play.setAttribute('aria-busy','true')
-  film.play().catch(err=>{
-    if(err.name==='AbortError')return
-    playing(false)
-    notify('短片暂时无法播放，请重试')
-  })
+  clearTimeout(bufferTimer)
+  const stem=base+['gold','vista','wuhu','build'][selected]
+  const compact=stem+(selected===0?'-fast.mp4':'-lite.mp4')
+  const useCompact=portrait && (lowBandwidth || navigator.connection?.saveData)
+  const source=portrait ? (useCompact?compact:stem+'-phone.mp4') : url
+  const id=coverID
+  function load(src){
+    if(film.getAttribute('src')!==src)film.src=src
+    play.setAttribute('aria-busy','true')
+    film.play().catch(err=>{
+      if(id!==coverID || err.name==='AbortError' || film.getAttribute('src')!==src)return
+      clearTimeout(bufferTimer)
+      if(portrait && src!==compact && err.name!=='NotAllowedError'){load(compact);return}
+      playing(false)
+      notify('短片暂时无法播放，请重试')
+    })
+  }
+  load(source)
+  if(portrait && !useCompact){
+    bufferTimer=setTimeout(()=>{
+      if(id!==coverID || film.paused || film.currentTime>0 || document.hidden)return
+      lowBandwidth=true
+      load(compact)
+    },3200)
+  }
 }
 film.onwaiting=()=>{if(!film.paused)play.setAttribute('aria-busy','true')}
-film.onplaying=()=>{lens.classList.add('live');playing(true)}
+film.onplaying=()=>{clearTimeout(bufferTimer);lens.classList.add('live');playing(true)}
 film.onpause=()=>playing(false)
 play.onclick=()=>film.paused?startFilm(films[selected][5]):film.pause()
 films.forEach(([,title],i)=>{
@@ -159,9 +176,10 @@ function show(index){
   }else{
     const im=new Image()
     im.src=previews[key]||image(key);im.alt=where+' · '+title
-    if(['camera','focus','skate','mist42'].includes(key)){
+    if(['focus','skate','mist42'].includes(key)){
       im.className='personal'
-      im.style.setProperty('--subject',({camera:'65%',focus:'53%',skate:'43%',mist42:'14%'})[key])
+      if(key==='focus')im.classList.add('focus-portrait')
+      im.style.setProperty('--subject',({focus:'53%',skate:'43%',mist42:'14%'})[key])
       im.onclick=()=>im.classList.toggle('uncropped')
     }
     if(previews[key]){
