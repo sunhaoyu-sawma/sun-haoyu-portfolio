@@ -126,7 +126,15 @@ function createAtlas(motion) {
           if(ticket===id && dialog.open)setTimeout(()=>{if(ticket===id)paint(imageURL(index)).catch(()=>{})},1000)
         })}
         if(dialog.open || touched)enhance()
-        else setTimeout(enhance,400)
+        else {
+          const upgrade=()=>{
+            canvas.removeEventListener('atlas-open',upgrade)
+            orbit.removeEventListener('pointerdown',upgrade)
+            enhance()
+          }
+          canvas.addEventListener('atlas-open',upgrade,{once:true})
+          orbit.addEventListener('pointerdown',upgrade,{once:true})
+        }
       }
     }catch(e){ if(id===ticket)fallback() }
   }
@@ -220,6 +228,7 @@ function createAtlas(motion) {
     dialog.prepend(canvas)
     size()
     await prepare()
+    canvas.dispatchEvent(new Event('atlas-open'))
     if(!dialog.open)return
     if(!renderer){fallback();return}
     project(false)

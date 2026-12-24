@@ -327,7 +327,7 @@ const nearbyGallery=new IntersectionObserver(entries=>{
     target.src=target.dataset.source
     nearbyGallery.unobserve(target)
   }
-},{rootMargin:'48px 0px 70px'})
+},{rootMargin:'0px'})
 all('img[data-source]').forEach(im=>{
   im.decoding='async'
   const key=im.dataset.source.split('/').pop().split('.')[0]
@@ -343,6 +343,7 @@ collections['作品选集'].forEach((key,i)=>{
   im.sizes=source.sizes='(min-width:1160px) 364px, (min-width:760px) calc(33vw - 22px), calc(50vw - 15px)'
   picture.append(source,im)
   im.dataset.grid=base+key
+  im.fetchPriority='low'
   im.dataset.source=image(key+'-576')
   im.style.objectPosition=x+'% 50%'
   previewFrame(im,key)
