@@ -273,21 +273,17 @@ nav svg,.bar svg{width:23px}
 }
 .petals,.still-wave{position:absolute;inset:0;pointer-events:none}
 .still-wave{object-position:44% center}
-#originals{width:min(100%,1160px);padding:clamp(46px,6vw,92px) 22px 16px;margin:auto;display:grid;grid-template-columns:1fr 2fr;align-items:center;gap:30px}
-#originals small,.jump{font-size:12px;letter-spacing:.12em;color:var(--dim)}
+#originals{width:min(100%,1160px);padding:clamp(46px,6vw,92px) 22px 16px;margin:auto}
+.jump{font-size:12px;letter-spacing:.12em;color:var(--dim)}
 .jump{display:flex;align-items:center;justify-content:end}
-#originals h2{font-size:clamp(31px,3.1vw,49px);margin:18px 0;line-height:1.32}
-#originals p{color:var(--dim);line-height:1.9;font-size:13px}
 .takes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .takes button,.pairs button{text-align:left;position:relative}
-.takes img{height:auto;aspect-ratio:1.24;object-fit:cover}
+.takes img{height:auto;aspect-ratio:1.78;object-fit:cover}
 .takes span,.pairs span{display:flex;align-items:center;justify-content:space-between;font-size:12px;letter-spacing:.11em;padding:14px 0}
 .pairs span{position:absolute;inset:auto 0 0;padding:48px 19px 18px;background:linear-gradient(transparent,#0008);text-shadow:0 1px 5px #0009;pointer-events:none}
 .takes span:after,.moving span:after{content:"";border:5px solid transparent;border-left:7px solid currentColor;border-right:0}
 @media(max-width:759px){
- #originals{grid-template-columns:1fr;gap:26px;padding-inline:var(--edge);padding-bottom:0}
- #originals h2 br{display:none}
- #originals h2{font-size:clamp(24px,7vw,34px);margin:12px 0}
+ #originals{padding-inline:var(--edge);padding-bottom:0}
  .takes{gap:8px}
  .takes img{aspect-ratio:.89}
  .takes span,.pairs span{font-size:11px;letter-spacing:.04em}
