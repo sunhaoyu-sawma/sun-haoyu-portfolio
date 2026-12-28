@@ -296,3 +296,6 @@ nav svg,.bar svg{width:23px}
  .gallery .heading{margin-bottom:10px}
 }
 .takes button:first-child img{object-position:66% 50%}
+
+.play[data-wait]:before{content:attr(data-wait);position:absolute;top:100%;margin-top:8px;white-space:nowrap;right:0;font-size:11px;text-shadow:0 1px 5px #000}
+@media(max-height:520px){.play[data-wait]:before{top:25%;right:115%;margin:0}}

@@ -95,7 +95,18 @@ function swipe(element,go){
 }
 const hero=$('.hero'),lens=$('.lens'),film=$('#film'),play=$('.play')
 let selected=0, coverID=0
+let waitForVideo
+function buffering(){
+  if(play.hasAttribute('aria-busy'))return
+  play.setAttribute('aria-busy','true')
+  waitForVideo=setTimeout(()=>{
+    play.dataset.wait='高清加载中'
+    play.setAttribute('aria-label','高清加载中，点击暂停')
+  },1800)
+}
 function playing(on){
+  clearTimeout(waitForVideo)
+  delete play.dataset.wait
   play.removeAttribute('aria-busy')
   play.classList.toggle('on',on)
   play.setAttribute('aria-label',on?'暂停短片':'播放短片')
@@ -171,7 +182,7 @@ function startFilm(url,automatic=false){
   requested=true
   if(film.error || film.getAttribute('src')!==src)film.src=src
   film.muted=true
-  play.setAttribute('aria-busy','true')
+  buffering()
   film.play().catch(err=>{
     if(id!==coverID || !requested || err.name==='AbortError')return
     if(automatic&&err.name==='NotAllowedError'){stopFilm();return}
@@ -185,7 +196,7 @@ function startFilm(url,automatic=false){
   clearTimeout(bufferTimer)
   if(selected!==0 && portrait.matches)bufferTimer=setTimeout(runPreview,1500)
 }
-film.onwaiting=()=>{if(requested&&!lens.classList.contains('previewing'))play.setAttribute('aria-busy','true')}
+film.onwaiting=()=>{if(requested&&!lens.classList.contains('previewing'))buffering()}
 film.onplaying=()=>{
   if(!requested){film.pause();return}
   if(lens.classList.contains('previewing') && Number.isFinite(film.duration)){
@@ -517,6 +528,7 @@ function loadWave(){
     requestPaint()
     if(waveImage.src===preview){
       const full=new Image()
+      full.fetchPriority='low'
       full.src=hd
       full.decode().then(()=>{waveImage.src=hd}).catch(()=>{})
     }
@@ -540,25 +552,44 @@ crest.addEventListener('webglcontextlost',e=>{e.preventDefault();fallbackWave();
 if(previews.crest)loadWave()
 else $('#cover').decode().catch(()=>{}).then(loadWave)
 function playField(){
+  buffering()
   if(fly.error||!fly.hasAttribute('src'))fly.src=works.beiyan[3]
   fly.muted=true
-  fly.play().catch(()=>{if(fly.paused&&position>=.77)playing(false)})
+  fly.play().catch(err=>{
+    if(playingPart!=='field'||err.name==='AbortError')return
+    playing(false)
+    if(err.name!=='NotAllowedError')notify('花海短片加载中断，轻点播放重试')
+  })
 }
 fly.onplaying=()=>{if(playingPart!=='field'){fly.pause();return}fly.classList.add('ready');playing(true)}
-fly.onpause=()=>{if(position>.7)playing(false)}
+fly.onpause=()=>{if(fly.paused&&position>.7)playing(false)}
+fly.onwaiting=()=>{if(playingPart==='field'&&flyWanted)buffering()}
+fly.onerror=()=>{if(playingPart==='field')playing(false)}
 function syncMedia(retry=false){
   const next=document.hidden||$('dialog[open]')||scrollY>=layout[0][0]+layout[0][1]-10?'':position<.065?'lake':position>=.77?'field':''
   if(!retry&&next===playingPart)return
   playingPart=next
   if(next!=='lake')stopFilm()
   if(next!=='field')fly.pause()
+  if(next==='field'&&film.readyState<3&&film.hasAttribute('src')){
+    // On a congested connection stop a stalled range transfer once fully occluded.
+    lens.classList.remove('live')
+    film.removeAttribute('src')
+    film.load()
+  }
+  if(next==='lake'&&fly.readyState<3&&fly.hasAttribute('src')){
+    fly.classList.remove('ready')
+    fly.removeAttribute('src')
+    fly.load()
+  }
   if(next==='lake'&&filmWanted&&!requested)startFilm(films[selected][5],true)
   if(next==='field'&&flyWanted&&fly.paused)playField()
 }
 play.onclick=()=>{
   if(position>.7){
     flyWanted=fly.paused
-    if(flyWanted)playField();else fly.pause()
+    if(flyWanted)playField()
+    else {fly.pause();playing(false)}
   }else{
     filmWanted=!requested
     if(filmWanted)startFilm(films[selected][5]);else stopFilm()
@@ -592,7 +623,7 @@ function tide(p){
   }
   const tip=motion.matches?'看花浪与实拍':selected?'进入作品集':p>.75?'看两次飞行':p<.4?'让花开在湖面':'穿过花浪'
   if(cue.lastChild.textContent!==tip)cue.lastChild.textContent=tip
-  if(p>.08&&!field.firstElementChild.src){
+  if(p>.08&&scrollY<layout[0][1]&&!field.firstElementChild.src){
     if(previews.field)field.style.background='center / cover url("'+previews.field+'")'
     field.firstElementChild.src=works.beiyan[4]
   }
@@ -600,7 +631,10 @@ function tide(p){
   if(visible)loadWave()
   const reveal=paintWater?ease(.684,.72,p):ease(.49,.85,p)
   field.style.opacity=reveal
-  if(p>.4&&!fly.src&&flyWanted){fly.preload='metadata';fly.src=works.beiyan[3]}
+  if(p>.32&&flyWanted&&!fly.src&&scrollY<layout[0][1]){
+    fly.preload='auto'
+    fly.src=works.beiyan[3]
+  }
   lens.style.transform=p?'scale('+(1+.055*ease(0,.55,p))+')':''
   crest.style.opacity=petals.style.opacity=visible?'1':'0'
   if(visible){
