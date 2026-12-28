@@ -621,7 +621,8 @@ field.firstElementChild.onerror=()=>{
   field.firstElementChild.onerror=null
   field.firstElementChild.src=works.beiyan[4]
 }
-const entryTime=5.9,flightStart=.84
+// Match field-entry.webp to the source keyframe at 6s (frame 180 at 30 fps).
+const entryTime=6,flightStart=.84
 const flightURL=works.beiyan[3]+'#t='+entryTime
 fly.onloadedmetadata=()=>{
   if(Math.abs(fly.currentTime-entryTime)>.05)fly.currentTime=entryTime
@@ -645,7 +646,7 @@ function loadWave(){
     requestPaint()
     if(waveImage.src===preview){
       const full=new Image()
-      full.fetchPriority='low'
+      full.fetchPriority='auto'
       full.src=hd
       full.decode().then(()=>{waveImage.src=hd}).catch(()=>{})
     }
@@ -748,14 +749,15 @@ function tide(p){
   const tip=motion.matches?'看花浪与实拍':selected?'进入作品集':p>.75?'看实拍':p<.4?'观看花浪':'进入花海'
   if(cue.lastChild.textContent!==tip)cue.lastChild.textContent=tip
   if(p>.025&&scrollY<layout[0][1]&&!field.firstElementChild.src){
+    field.firstElementChild.fetchPriority='auto'
     if(previews.field)field.style.background='center / cover url("'+previews.field+'")'
-    field.firstElementChild.src=image('field-entry')
+    field.firstElementChild.src=image('field-entry')+'?frame=180'
   }
   const visible=p>=.065&&p<.846
   if(visible)loadWave()
   const reveal=paintWater&&(fieldProxy.naturalWidth||field.firstElementChild.naturalWidth)?ease(.745,.807,p):ease(.49,.82,p)
   field.style.opacity=reveal
-  if(p>.32&&flyWanted&&!fly.src&&scrollY<layout[0][1]){
+  if(p>.235&&flyWanted&&!fly.src&&scrollY<layout[0][1]){
     fly.preload='auto'
     fly.src=flightURL
   }

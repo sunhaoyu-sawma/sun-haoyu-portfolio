@@ -1,6 +1,6 @@
 // Only successful same-origin photos. Never intercept documents, video or range requests.
 const prefix='sun-atlas-images-'
-const bucket=prefix+'550bc763691e8402'
+const bucket=prefix+'3dd8d38c8d657809'
 const root=new URL('media/',self.registration.scope).href
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
   for(const k of await caches.keys())if(k.startsWith(prefix)&&k!==bucket)await caches.delete(k)
