@@ -313,11 +313,11 @@ const nearbyGallery=new IntersectionObserver(entries=>{
     target.src=target.dataset.source
     nearbyGallery.unobserve(target)
   }
-},{rootMargin:'350px'})
+},{rootMargin:'650px'})
 all('img[data-source]').forEach(im=>{
   im.decoding='async'
   const key=im.dataset.source.split('/').pop().split('.')[0]
-  previewFrame(im,key==='beiyan'?'field':key)
+  if(key!=='mist42')previewFrame(im,key==='beiyan'?'field':key)
   nearbyGallery.observe(im)
 })
 collections['作品选集'].forEach((key,i)=>{
