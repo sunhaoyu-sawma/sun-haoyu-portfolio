@@ -5,20 +5,27 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#0d1014" />
     <meta name="description" content="Photography, aerial films, FPV and visual experiments by Sun Haoyu, based in Hefei, China." />
-    <meta property="og:title" content="SUN HAOYU | Visual Artist & Creative Technologist" />
-    <meta property="og:description" content="Photography, aerial films, FPV and visual experiments." />
+    <meta property="og:title" content="孙浩宇 · Sun Haoyu — 19:26 湖面开花" />
+    <meta property="og:description" content="从巢湖灯塔到北雁湖花海，滑动看花浪卷过镜头。摄影、航拍、FPV 与 360° 全景。" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://sunhaoyu-sawma.github.io/sun-haoyu-portfolio/" />
-    <meta property="og:image" content="https://sunhaoyu-sawma.github.io/sun-haoyu-portfolio/media/posters/xiaoyaojin-autumn-1080p.jpg" />
+    <meta property="og:image" content="https://sunhaoyu-sawma.github.io/sun-haoyu-portfolio/atlas/media/atlas/lighthouse.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/sun-haoyu-portfolio/favicon.svg" />
-    <title>SUN HAOYU | Visual Artist & Creative Technologist</title>
+    <title>孙浩宇 · Sun Haoyu — 19:26 湖面开花</title>
     <style>html,body{margin:0;background:#0d1014;color:#f1f1ee}noscript{display:block;padding:10vw;font-family:Arial,sans-serif}noscript img{width:100%}</style>
+    <script>
+      // Preserve legacy deep links and allow an explicit return to the earlier portfolio.
+      const url = new URL(location.href)
+      if (!url.searchParams.has('classic') && (!url.hash || /^#(top|works|places|originals|categories|about|stories)$/.test(url.hash))) {
+        location.replace(new URL('./atlas/' + url.search + url.hash, url))
+      }
+    </script>
     <script type="module" crossorigin src="/sun-haoyu-portfolio/assets/index-CdsA3tGN.js"></script>
     <link rel="stylesheet" crossorigin href="/sun-haoyu-portfolio/assets/index-CzSHTYm9.css">
   </head>
   <body>
     <div id="root"></div>
-    <noscript><h1>SUN HAOYU</h1><p>摄影、航拍与影像实验 · 合肥</p><img src="/sun-haoyu-portfolio/media/optimized/night-traces-1920.webp" alt="夜色中楼阁下交织的橙色光轨" /><p>开启 JavaScript 后可以浏览全部作品并播放短片。</p></noscript>
+    <noscript><a href="./atlas/">打开新版作品集</a><h1>SUN HAOYU</h1><p>摄影、航拍与影像实验 · 合肥</p><img src="/sun-haoyu-portfolio/media/optimized/night-traces-1920.webp" alt="夜色中楼阁下交织的橙色光轨" /><p>开启 JavaScript 后可以浏览全部作品并播放短片。</p></noscript>
   </body>
 </html>

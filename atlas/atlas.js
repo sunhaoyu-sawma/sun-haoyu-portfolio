@@ -14,13 +14,14 @@ function previewFrame(im,key){
   im.addEventListener('load',()=>im.style.backgroundImage='',{once:true})
 }
 const films=[
-  ['ring9','日落转了一圈','合肥 · 逍遥津','10.17　16:54',37.2,base+'gold.mp4'],
+  ['beacon','驶过灯塔','巢湖','07.05　19:26',69,base+'beacon.mp4'],
   ['p603','山顶的第一束光','饭甄尖','10.12　06:17',52,base+'vista.mp4'],
-  ['sunset20','江面拾光','芜湖 · 云龙窝','12.05　16:38',61,'media/wuhu.mp4'],
+  ['ring9','日落转了一圈','合肥 · 逍遥津','10.17　16:54',37.2,base+'gold.mp4'],
   ['city39','悬日','城市上空','07.21　19:11',55,base+'build.mp4']
 ]
 const collections={
   '作品选集':['p597','p603','sunset20','city39','angel24','city29'],
+  '旅行街景':['njwalk','sgpark','hkarch','klblue'],
   '摄影':['r614','redsun','p597','angel23','avenue','city23','hkbay','sztower','mist42'],
   '镜头背后':['focus','skate','mist42'],
   '航拍':['beacon','angel10','ring9','p687','wuhu','wulidun','lake'],
@@ -102,7 +103,10 @@ function playing(on){
 function activate(index,autoplay=false){
   const id=++coverID
   selected=(index+films.length)%films.length
-  const [key,title,place,time,x,url]=films[selected]
+  const [key,title,place,,x,url]=films[selected]
+  journey.classList.toggle('other',selected!==0)
+  phase='reset'
+  measure()
   const picture=$('.lens picture')
   stopFilm();playing(false)
   lens.classList.remove('live')
@@ -123,12 +127,9 @@ function activate(index,autoplay=false){
   }
   if(previews[key])swap()
   else im.decode().then(swap).catch(()=>{})
-  $('.loc span').textContent=place
-  $('.loc time').textContent=time
-  $('.details h1').textContent=title
   $('#count').textContent='0'+(selected+1)
   all('.progress button').forEach((b,i)=>b.setAttribute('aria-current',i===selected))
-  if(autoplay)startFilm(url)
+  if(autoplay)startFilm(url,true)
 }
 // Keep HD in the original, user-activated video. A stalled connection can
 // show a local preview above it, without interrupting native range requests.
@@ -139,7 +140,7 @@ proxy.className='proxy'
 proxy.setAttribute('aria-hidden','true')
 proxy.muted=true
 lens.append(proxy)
-let bufferTimer,requested=false,previewURL
+let bufferTimer,requested=false
 function closeProxy(){
   clearTimeout(bufferTimer)
   lens.classList.remove('previewing')
@@ -154,7 +155,7 @@ function stopFilm(){
 function runPreview(){
   if(!requested || !portrait.matches || document.hidden || lens.classList.contains('live') || proxy.hasAttribute('src'))return
   proxy.style.objectPosition=film.style.objectPosition
-  proxy.src=selected===0?(previewURL||base+'intro.mp4'):base+['','vista','wuhu','build'][selected]+'-lite.mp4'
+  proxy.src=films[selected][0]==='ring9'?base+'intro.mp4':base+['wuhu','vista','','build'][selected]+'-lite.mp4'
   proxy.play().catch(()=>{if(film.error)stopFilm()})
 }
 proxy.onplaying=()=>{
@@ -163,9 +164,9 @@ proxy.onplaying=()=>{
     playing(true)
   }
 }
-function startFilm(url){
+function startFilm(url,automatic=false){
   film.style.objectPosition=films[selected][4]+'% center'
-  const src=portrait.matches?base+['gold','vista','wuhu','build'][selected]+'-phone.mp4':url
+  const src=portrait.matches && selected!==0?base+['wuhu','vista','gold','build'][selected]+'-phone.mp4':url
   const id=coverID
   requested=true
   if(film.error || film.getAttribute('src')!==src)film.src=src
@@ -173,7 +174,8 @@ function startFilm(url){
   play.setAttribute('aria-busy','true')
   film.play().catch(err=>{
     if(id!==coverID || !requested || err.name==='AbortError')return
-    if(portrait.matches && err.name!=='NotAllowedError'){
+    if(automatic&&err.name==='NotAllowedError'){stopFilm();return}
+    if(selected!==0 && portrait.matches && err.name!=='NotAllowedError'){
       runPreview()
       notify('高清短片加载失败，点击暂停后可重试')
     }else{
@@ -181,7 +183,7 @@ function startFilm(url){
     }
   })
   clearTimeout(bufferTimer)
-  if(portrait.matches)bufferTimer=setTimeout(runPreview,previewURL && !selected?450:1500)
+  if(selected!==0 && portrait.matches)bufferTimer=setTimeout(runPreview,1500)
 }
 film.onwaiting=()=>{if(requested&&!lens.classList.contains('previewing'))play.setAttribute('aria-busy','true')}
 film.onplaying=()=>{
@@ -201,21 +203,6 @@ film.onplaying=()=>{
   playing(true)
 }
 film.onpause=()=>{if(film.paused&&!film.error && requested)stopFilm()}
-play.onclick=()=>requested?stopFilm():startFilm(films[selected][5])
-// The first seconds arrive at the end of the HTML, after the controls are active.
-function attachOpener(){
-  const node=document.getElementById('film-sample')
-  if(!node || !portrait.matches)return
-  const data=Uint8Array.from(atob(node.textContent),ch=>ch.charCodeAt(0))
-  previewURL=URL.createObjectURL(new Blob([data],{type:'video/mp4'}))
-  node.remove()
-  if(requested && selected===0 && !lens.classList.contains('live') && !lens.classList.contains('previewing')){
-    closeProxy()
-    bufferTimer=setTimeout(runPreview,250)
-  }
-}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',attachOpener,{once:true})
-else attachOpener()
 films.forEach(([,title],i)=>{
   const b=document.createElement('button')
   b.setAttribute('aria-label','切换至'+title)
@@ -223,9 +210,7 @@ films.forEach(([,title],i)=>{
   b.onclick=()=>{if(i!==selected)activate(i,requested)}
   $('.progress').append(b)
 })
-swipe(hero,d=>activate(selected+d,requested))
-new IntersectionObserver(([entry])=>{if(!entry.isIntersecting)stopFilm()}).observe(hero)
-document.addEventListener('visibilitychange',()=>{if(document.hidden){stopFilm();$('.stage video')?.pause()}})
+swipe(hero,d=>{if(position<.04)activate(selected+d,requested)})
 const box=$('#lightbox'),stage=$('.stage')
 let group=[],current=0
 let pendingPhoto
@@ -322,32 +307,37 @@ const nearbyGallery=new IntersectionObserver(entries=>{
     if(target.dataset.grid){
       const source=target.previousElementSibling
       source.srcset=target.dataset.grid+'-576.avif 576w, '+target.dataset.grid+'-960.avif 960w'
-      target.srcset=target.dataset.grid+'-576.webp 576w, '+target.dataset.grid+'-960.webp 960w'
+      target.srcset=target.dataset.grid+'-576.webp 576w, '+target.dataset.grid+'-960.webp 960w, '+target.dataset.grid+'.webp 2200w'
+      if(target.clientWidth*devicePixelRatio>1050)source.removeAttribute('srcset')
     }
     target.src=target.dataset.source
     nearbyGallery.unobserve(target)
   }
-},{rootMargin:'0px'})
+},{rootMargin:'350px'})
 all('img[data-source]').forEach(im=>{
   im.decoding='async'
   const key=im.dataset.source.split('/').pop().split('.')[0]
-  if(key.endsWith('-thumb'))previewFrame(im,key)
+  previewFrame(im,key==='beiyan'?'field':key)
   nearbyGallery.observe(im)
 })
 collections['作品选集'].forEach((key,i)=>{
-  const [title,where,x]=works[key]
+  const [title,where,x,filmURL]=works[key]
   const b=document.createElement('button'),im=new Image()
   im.alt=title+' · '+where;im.decoding='async'
   const picture=document.createElement('picture'),source=document.createElement('source')
   source.type='image/avif'
-  im.sizes=source.sizes='(min-width:1160px) 364px, (min-width:760px) calc(33vw - 22px), calc(50vw - 15px)'
+  im.sizes=source.sizes='(min-width:1160px) 680px, (min-width:760px) 59vw, '+(i===0||i===5?'100vw':'55vw')
   picture.append(source,im)
   im.dataset.grid=base+key
   im.fetchPriority='low'
   im.dataset.source=image(key+'-576')
   im.style.objectPosition=x+'% 50%'
   previewFrame(im,key)
-  b.append(picture);nearbyGallery.observe(im);b.onclick=()=>openWorks('作品选集',i)
+  const tag=document.createElement('span')
+  tag.textContent=['清晨　饭甄尖','06:17　山顶','芜湖　江面拾光','19:11　悬日','暮色　安庆','入夜　合肥 · 五里墩'][i]
+  tag.setAttribute('aria-hidden','true')
+  if(filmURL)b.classList.add('moving')
+  b.append(picture,tag);nearbyGallery.observe(im);b.onclick=()=>openWorks('作品选集',i)
   $('.pairs').append(b)
 })
 all('.item').forEach(b=>b.onclick=()=>openWorks(b.querySelector('span').textContent))
@@ -382,10 +372,258 @@ $('#copy').onclick=async()=>{
 // Keep native momentum. Each crop is tied to its own distance from the viewport centre.
 const gallery=all('.pairs img'),author=$('.portrait'),world=$('.planet')
 const simple=(navigator.hardwareConcurrency<=4 || navigator.connection?.saveData)
-const elements=[hero,...gallery.map(im=>im.closest("button")),world,author.parentElement]
+const elements=[$(".journey"),...gallery.map(im=>im.closest("button")),world,author.parentElement]
 let layout=[],pending=false
 const clamp=(v,min=0,max=1)=>Math.max(min,Math.min(v,max))
+// A camera travels through a cylindrical sheet of spray. Intersect the surface
+// per ray so the lip and the far wall pass the lens at different depths.
+function makeCrest(canvas,texture,limited){
+  const gl=canvas.getContext('webgl',{antialias:false,alpha:true,powerPreference:'low-power',premultipliedAlpha:true})
+  if(!gl)return null
+  const program=gl.createProgram()
+  function attach(kind,text){
+    const shader=gl.createShader(kind)
+    gl.shaderSource(shader,text)
+    gl.compileShader(shader)
+    if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader))
+    gl.attachShader(program,shader);gl.deleteShader(shader)
+  }
+  attach(gl.VERTEX_SHADER,'attribute vec2 a;varying vec2 uv;void main(){uv=vec2(.5+.5*a.x,.5-.5*a.y);gl_Position=vec4(a,0.,1.);}')
+  attach(gl.FRAGMENT_SHADER,`
+  precision highp float;
+  varying vec2 uv;
+  uniform sampler2D crest;
+  uniform float t;
+  uniform vec2 span;
+  void main(){
+    float lift=smoothstep(.02,.47,t);
+    float dive=smoothstep(.425,.692,t);
+    float exitT=smoothstep(.702,.937,t);
+    vec2 screen=(uv-.5)*span;
+    vec2 eye=vec2(-.15,.03)*(1.-lift)+vec2(.43,.22)*dive;
+    float phone=1.-smoothstep(.4,.75,span.x);
+    vec2 ray=screen*vec2(1.52,1.)*(1.-.74*dive)+vec2(.018+.125*phone,.018);
+    float a=dot(ray,ray)+.00001;
+    float b=dot(ray,eye);
+    float z=(sqrt(b*b+a*(1.-dot(eye,eye)))-b)/a;
+    vec2 surface=eye+ray*z;
+    float along=atan(surface.y,surface.x);
+    float flow=1./(z+.6);
+    float theta=along+(.49-lift*.49)*flow+(.48-t)*(.35+flow*.7);
+    float swell=sin(8.*along+z*2.-t*12.)*.014+sin(17.*along+z-22.*t)*.006;
+    vec2 section=vec2(cos(theta),sin(theta))*(1.+swell);
+    vec2 st=vec2(.434,.43)+vec2(.658,1.)*section/(z+.055);
+    st+=vec2(.337-.079*phone,.21)*dive;
+    vec2 excess=max(abs(st-.5)-.39,vec2(0.));
+    st=.5+sign(st-.5)*(min(abs(st-.5),vec2(.39))+.109*(1.-exp(-9.17*excess)));
+    // The breaking front runs up from the waterline, then folds over the sky.
+    float edge=length((uv-vec2(1.18,1.09))*vec2(.65,1.))-.052*sin(uv.y*8.+t*16.);
+    float spray=1.-smoothstep(1.68*lift-.20,1.68*lift+.05,edge);
+    float behind=length((uv-vec2(.86,.10))*vec2(.88,1.));
+    float fringe=sin(uv.x*16.+t*38.)*.04+cos(uv.y*25.-t*16.)*.022;
+    float clear=1.-smoothstep(1.74*exitT-.48,1.74*exitT-.08,behind+fringe);
+    vec4 water=texture2D(crest,clamp(st,.001,.999));
+    float opacity=spray*(1.-clear)*smoothstep(.015,.17,t);
+    gl_FragColor=water*opacity;
+  }`)
+  gl.linkProgram(program)
+  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
+  gl.useProgram(program)
+  const buf=gl.createBuffer()
+  gl.bindBuffer(gl.ARRAY_BUFFER,buf)
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW)
+  const id=gl.getAttribLocation(program,'a')
+  gl.enableVertexAttribArray(id);gl.vertexAttribPointer(id,2,gl.FLOAT,false,0,0)
+  const tex=gl.createTexture()
+  gl.bindTexture(gl.TEXTURE_2D,tex)
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true)
+  for(const wrap of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,wrap,gl.CLAMP_TO_EDGE)
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
+  const upload=im=>{
+    gl.bindTexture(gl.TEXTURE_2D,tex)
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im)
+  }
+  upload(texture)
+  const u=gl.getUniformLocation(program,'t'),size=gl.getUniformLocation(program,'span')
+  const paint=(p,w,h)=>{
+    const ratio=Math.min(devicePixelRatio,(limited?1050:1960)/Math.max(w,h))
+    const x=Math.round(w*ratio),y=Math.round(h*ratio)
+    if(x!==canvas.width||y!==canvas.height){
+      canvas.width=x;canvas.height=y;gl.viewport(0,0,x,y)
+    }
+    const frame=Math.max(h*1.30,w*.89)
+    gl.uniform2f(size,w/(frame*1.52),h/frame)
+    gl.uniform1f(u,p);gl.drawArrays(gl.TRIANGLES,0,3)
+  }
+  paint.upgrade=upload
+  return paint
+}
+
+// Emit petals from the curling lip in world space. The timeline is a pure
+// function of the scroll distance so reverse scrubbing retraces every petal.
+function petalSpray(canvas,limited){
+  const ctx=canvas.getContext('2d')
+  let seed=723
+  const rand=()=>((seed=seed*16807%2147483647)/2147483647)
+  const seeds=Array.from({length:limited?38:98},()=>[rand(),rand(),rand(),rand(),rand()])
+  const petal=new Path2D('M0 0 C.34 -.2 .82 -.34 1 -.094 L.92 -.025 Q1.05 .14 .85 .17 Q.49 .27 0 0')
+  const colors=['#ed7c21','#eeac48','#feb453','#ce5216','#b54510']
+  return (t,w,h)=>{
+    if(!ctx)return
+    const d=Math.min(devicePixelRatio,1350/Math.max(w,h))
+    if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){
+      canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)
+    }
+    ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h)
+    for(const [a,b,c,f,g] of seeds){
+      const age=(t-.18-.42*a)/(.31+.14*c)
+      if(age<0||age>1)continue
+      const z=1.33-.99*age
+      const ang=1.04-2.5*age-b*1.25
+      const r=.35+g*.12
+      const x=w*(.5+(.15+r*Math.cos(ang)-age*(.57*c+.19))/z)
+      const y=h*(.5+(r*Math.sin(ang)+.62*age*age-.04)/z)
+      const length=Math.min(w,h)*(.005+f*f*.032)/z
+      ctx.save()
+      ctx.translate(x,y);ctx.rotate(ang*2+f*7+age*6*c)
+      ctx.scale(length,length*Math.sin(age*9+g*6))
+      ctx.globalAlpha=.92*Math.sin(age*Math.PI)
+      ctx.fillStyle=colors[Math.floor(5*b)];ctx.fill(petal)
+      ctx.restore()
+    }
+  }
+}
+
+const journey=$('.journey'),fly=$('#fly'),crest=$('.crest'),cue=$('#cue'),sources=$('#sources')
+const field=$('.field'),chapter=$('.chapter'),pager=$('.pager')
+const ease=(a,b,x)=>{const v=clamp((x-a)/(b-a));return v*v*(3-2*v)}
+const waveImage=new Image()
+waveImage.decoding='async'
+const petals=document.createElement('canvas')
+petals.className='petals';petals.setAttribute('aria-hidden','true');crest.after(petals)
+const spray=petalSpray(petals,simple)
+let paintWater,position=0,phase='',filmWanted=!motion.matches&&!navigator.connection?.saveData
+let flyWanted=filmWanted,playingPart='',windowW=0,windowH=0
+function loadWave(){
+  if(waveImage.src||motion.matches)return
+  const hd=image('flower-crest')
+  const preview=previews.crest
+  waveImage.onload=()=>{
+    try{
+      if(paintWater)paintWater.upgrade(waveImage)
+      else paintWater=makeCrest(crest,waveImage,simple)
+    }catch{paintWater=null}
+    if(!paintWater&&!waveImage.isConnected)fallbackWave()
+    requestPaint()
+    if(waveImage.src===preview){
+      const full=new Image()
+      full.src=hd
+      full.decode().then(()=>{waveImage.src=hd}).catch(()=>{})
+    }
+  }
+  waveImage.onerror=()=>{
+    if(waveImage.src===preview){waveImage.src=hd;return}
+    if(!paintWater){
+      waveImage.onload=()=>{fallbackWave();requestPaint()}
+      waveImage.onerror=null
+      waveImage.src=image('foam')
+    }
+  }
+  waveImage.src=preview||hd
+}
+function fallbackWave(){
+  paintWater=null
+  waveImage.className='still-wave';waveImage.alt=''
+  crest.before(waveImage)
+}
+crest.addEventListener('webglcontextlost',e=>{e.preventDefault();fallbackWave();requestPaint()})
+if(previews.crest)loadWave()
+else $('#cover').decode().catch(()=>{}).then(loadWave)
+function playField(){
+  if(fly.error||!fly.hasAttribute('src'))fly.src=works.beiyan[3]
+  fly.muted=true
+  fly.play().catch(()=>{if(fly.paused&&position>=.77)playing(false)})
+}
+fly.onplaying=()=>{if(playingPart!=='field'){fly.pause();return}fly.classList.add('ready');playing(true)}
+fly.onpause=()=>{if(position>.7)playing(false)}
+function syncMedia(retry=false){
+  const next=document.hidden||$('dialog[open]')||scrollY>=layout[0][0]+layout[0][1]-10?'':position<.065?'lake':position>=.77?'field':''
+  if(!retry&&next===playingPart)return
+  playingPart=next
+  if(next!=='lake')stopFilm()
+  if(next!=='field')fly.pause()
+  if(next==='lake'&&filmWanted&&!requested)startFilm(films[selected][5],true)
+  if(next==='field'&&flyWanted&&fly.paused)playField()
+}
+play.onclick=()=>{
+  if(position>.7){
+    flyWanted=fly.paused
+    if(flyWanted)playField();else fly.pause()
+  }else{
+    filmWanted=!requested
+    if(filmWanted)startFilm(films[selected][5]);else stopFilm()
+  }
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)$('.stage video')?.pause();syncMedia(true)})
+document.addEventListener('WeixinJSBridgeReady',()=>syncMedia(true))
+new MutationObserver(()=>syncMedia(true)).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']})
+sources.onclick=()=>$('#originals').scrollIntoView()
+all('.takes button').forEach((button,i)=>button.onclick=()=>openWorks('AI 影像',i+1))
+$('.end a').addEventListener('click',()=>{if(selected)activate(0,filmWanted)})
+cue.onclick=()=>{
+  if(motion.matches){openWorks('AI 影像');return}
+  if(position>.75||selected){$(selected?'#works':'#originals').scrollIntoView();return}
+  scrollTo({top:layout[0][0]+(layout[0][1]-windowH)*(position<.4?.46:1),behavior:'smooth'})
+}
+function tide(p){
+  if(p===position&&p===1&&phase==='flight'){syncMedia();return}
+  position=p
+  const kind=selected?'other':p<.26?'':p<.7?'flower':'flight'
+  if(kind!==phase||!hero.dataset.initialized){
+    phase=kind;hero.dataset.initialized='true'
+    const [,title,where,date]=films[selected]
+    if(kind)hero.dataset.scene=kind
+    else delete hero.dataset.scene
+    $('.chapter h1').textContent=kind==='flower'?'花浪':kind==='flight'?'贴着花梢飞过':title
+    $('.loc span').textContent=kind==='flower'?'AI 影像':kind==='flight'?'北雁湖':where
+    $('.loc time').textContent=kind==='flower'?'巢湖 × 北雁湖':kind==='flight'?'FPV 实拍':selected?date:title
+    pager.hidden=kind==='flower'||kind==='flight'
+    sources.hidden=kind!=='flower'
+  }
+  const tip=motion.matches?'看花浪与实拍':selected?'进入作品集':p>.75?'看两次飞行':p<.4?'让花开在湖面':'穿过花浪'
+  if(cue.lastChild.textContent!==tip)cue.lastChild.textContent=tip
+  if(p>.08&&!field.firstElementChild.src){
+    if(previews.field)field.style.background='center / cover url("'+previews.field+'")'
+    field.firstElementChild.src=works.beiyan[4]
+  }
+  const visible=p>.015&&p<.94
+  if(visible)loadWave()
+  const reveal=paintWater?ease(.684,.72,p):ease(.49,.85,p)
+  field.style.opacity=reveal
+  if(p>.4&&!fly.src&&flyWanted){fly.preload='metadata';fly.src=works.beiyan[3]}
+  lens.style.transform=p?'scale('+(1+.055*ease(0,.55,p))+')':''
+  crest.style.opacity=petals.style.opacity=visible?'1':'0'
+  if(visible){
+    if(paintWater)paintWater(p,windowW,windowH)
+    if(!simple||paintWater)spray(p,windowW,windowH)
+  }
+  if(waveImage.isConnected){
+    waveImage.style.opacity=ease(.03,.4,p)*(1-ease(.71,.9,p))
+    waveImage.style.transform='translateX('+(-40*ease(.47,.73,p))+'%) scale('+(1+1.4*ease(.47,.73,p))+')'
+  }
+  const shade=ease(.08,.33,p)
+  hero.style.setProperty('--shade',.82*shade)
+  const alpha=1-ease(.12,.26,p)+ease(.26,.39,p)-ease(.53,.68,p)+ease(.72,.86,p)
+  chapter.style.opacity=alpha
+  chapter.style.transform='translateY('+((1-alpha)*12)+'px)'
+  const locked=p>=.065&&p<.77
+  play.disabled=locked;play.style.visibility=locked?'hidden':''
+  play.style.opacity=1-ease(0,.065,p)+ease(.77,.9,p)
+  syncMedia()
+}
+
 function measure(){
+  windowW=hero.clientWidth;windowH=hero.clientHeight
   // Anchor a feathered fill to the lit cheek in the uncropped 4000 × 2250 photo.
   const w=author.clientWidth, h=author.clientHeight
   const scale=Math.max(w/4000,h/2250)
@@ -404,16 +642,13 @@ function requestPaint(){
 }
 function render(){
   pending=false
-  if(motion.matches){
-    for(const el of [lens,author,world,...gallery,$('.details')])el.style.transform=''
-    return
-  }
   const y=scrollY,h=innerHeight
   const [top,height]=layout[0]
-  if(y<top+height+200){
-    const p=clamp((y-top)/height)
-    lens.style.transform='translate3d(0,'+p*height*.26+'px,0) scale('+(1+p*(simple ? .06 : .16))+')'
-    $('.details').style.transform='translate3d(0,'+p*34+'px,0)'
+  tide(motion.matches||selected?0:clamp((y-top)/Math.max(1,height-windowH)))
+  if(motion.matches){
+    atlas.scroll(0,1)
+    for(const el of [lens,author,world,...gallery,$('.details')])el.style.transform=''
+    return
   }
   for(let i=1;i<layout.length;i++){
     const [start,size]=layout[i],dy=start-y
@@ -423,9 +658,8 @@ function render(){
       const travel=simple ? .02 : i%2 ? .06 : .094
       gallery[i-1].style.transform='translate3d(0,'+(-pos*travel*size)+'px,0) scale('+(1+travel*2*Math.abs(pos))+')'
     }else if(i===gallery.length+1){
-      const approach=clamp(pos*1.5)
-      atlas.scroll(approach*-30)
-      world.style.transform='scale('+(1-.14*approach)+')'
+      const enter=ease(0,Math.min(h*.53,size*.95),h-dy)
+      atlas.scroll(-42*(1-enter),enter)
     }else{
       author.style.transform='translate3d(0,'+(-pos*.073*size)+'px,0) scale('+(1+.15*Math.abs(pos))+')'
     }
@@ -435,5 +669,38 @@ const observer=new ResizeObserver(measure)
 elements.forEach(el=>observer.observe(el))
 window.addEventListener('scroll',requestPaint,{passive:true})
 window.addEventListener('resize',measure)
-motion.addEventListener('change',measure)
+motion.addEventListener('change',()=>{
+  if(motion.matches){filmWanted=flyWanted=false;stopFilm();fly.pause()}
+  measure()
+})
 measure()
+
+{
+ const detail=$('#rollDetail'), strip=$('#first-roll')
+ const related=[
+   ['镜头背后','看实拍人像'],
+   ['旅行街景','沿街走走'],
+   ['香港','看香港实拍'],
+   ['AI 影像','看花浪与实拍素材']
+ ]
+ const link=$('#story-work')
+ link.onclick=()=>openWorks(related[index][0])
+ const frames=Array.from(strip.querySelectorAll('button'))
+ let index=0
+ function showStory(i){
+   index=(i+frames.length)%frames.length
+   const img=frames[index].querySelector('img')
+   detail.querySelector('img').src=img.src
+   detail.querySelector('img').alt=img.alt
+   detail.querySelector('p').textContent=frames[index].querySelector('span').textContent
+   link.textContent=related[index][1]+'  ↗'
+ }
+ frames.forEach((btn,i)=>btn.onclick=()=>{showStory(i);detail.showModal()})
+ detail.querySelector('.back').onclick=()=>showStory(index-1)
+ detail.querySelector('.forward').onclick=()=>showStory(index+1)
+ detail.onkeydown=e=>{
+   if(e.key==='ArrowRight')showStory(index+1)
+   if(e.key==='ArrowLeft')showStory(index-1)
+ }
+ swipe(detail,d=>showStory(index+d))
+}

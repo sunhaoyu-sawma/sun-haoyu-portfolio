@@ -157,7 +157,9 @@ function createAtlas(motion) {
   },{threshold:.52})
   visible.observe(planet)
   new ResizeObserver(size).observe(canvas)
-  function use(){touched=true;clearTimeout(hintTimer);planet.classList.remove('hint');stop()}
+  function use(){
+    if(!touched&&!dialog.open){home();planet.style.setProperty('--label',1);draw()}
+    touched=true;clearTimeout(hintTimer);planet.classList.remove('hint');stop()}
   function inertia(velocity){
     if(motion.matches || Math.abs(velocity)<.018)return
     const start=angle, delta=clamp(velocity,-.68,.68)*185
@@ -233,8 +235,12 @@ function createAtlas(motion) {
     if(!renderer){fallback();return}
     project(false)
   }
-  return {open,scroll(turn){
-    if(touched || dialog.open || motion.matches || angle===turn)return
+  return {open,scroll(turn,progress=1){
+    if(touched || dialog.open || angle===turn&&rectify===1-progress)return
+    pitch=-9-81*progress
+    scale=.82+(wide-.82)*progress
+    rectify=1-progress
+    planet.style.setProperty('--label',clamp((progress-.78)/.22,0,1))
     angle=turn;draw()
   }}
 }
