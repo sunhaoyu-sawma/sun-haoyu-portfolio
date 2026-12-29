@@ -217,6 +217,7 @@ nav svg,.bar svg{width:23px}
 .field,.field video,.crest{opacity:0}
 .field video{transition:opacity .25s}
 .field video.ready{opacity:1}
+.play[data-full]:before{content:attr(data-full);position:absolute;top:calc(100% + 6px);white-space:nowrap;letter-spacing:.08em;font-size:11px}
 .hero:after{background:linear-gradient(transparent 60%,rgba(10,10,9,.85));opacity:var(--shade,0)}
 .byline{display:flex;align-items:center;gap:14px}
 .byline span{border-left:1px solid #fff6;padding-left:14px;font:14px "Songti SC",serif;letter-spacing:.22em}

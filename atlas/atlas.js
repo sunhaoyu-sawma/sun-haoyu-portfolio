@@ -412,11 +412,12 @@ function makeCrest(canvas,texture,limited){
   // Shoaling front. The short ripples travel faster up the steep face.
   vec4 breakers(float rise,vec2 screen){
     float x=uv.x;
-    float swell=smoothstep(.065,.26,t);
-    float height=.976-.19*swell-.35*rise*pow(x,3.7)
+    float swell=smoothstep(.065,.223,t);
+    float height=.945-.165*swell-.405*rise*pow(x,3.2)
        +swell*(.018*sin(5.*x+1.7-t*10.)+.008*sin(13.*x-6.*t));
     float d=uv.y-height;
-    vec2 p=vec2(screen.x*2.+.25*t,d/(.18+rise*.25));
+    vec2 p=vec2(screen.x*2.+.31*t,d/(.18+rise*.25));
+    p.x+=.024*sin(33.*screen.x-16.*t)+.032*rise*sin(d*19.);
     float chop=noise(p*vec2(12.,4.))+.44*noise(p*vec2(39.,13.))+.18*noise(p*vec2(123.,39.));
     d+=(chop*.02+.011*noise(p*vec2(124.,39.))+.006*noise(p*vec2(267.,83.)))*swell;
     float width=.024+swell*.115+rise*.22*x*x;
@@ -425,32 +426,49 @@ function makeCrest(canvas,texture,limited){
     float slope=1./(1.+v*v*3.5);
     vec2 r=vec2(screen.x*94.,v*26.+t*33.);
     float ripples=noise(r)+.48*noise(r*2.5)+.24*noise(r*5.9);
-    vec3 n=normalize(vec3(-.14*chop-.11*ripples,.98-slope+.15*ripples,.24+slope+.14*chop));
+    float curl=smoothstep(0.,.48,v);
+    vec3 n=normalize(vec3(-.18*chop-.15*ripples+.25*rise*x*x,.96-slope+.21*ripples,.29+slope+.18*chop));
     vec3 ref=reflect(normalize(vec3(screen.x*.28,-.28,-1.)),n);
     float spec=pow(max(dot(ref,normalize(vec3(.07,.62,-.78))),0.),32.);
     vec2 st=vec2(.69,.5)+(uv-vec2(.69,.5))*crop;
     vec3 bed=texture2D(lake,vec2(st.x+.01*chop+.017*ripples,.852+.132*sin(1.47*min(1.,v))+.023*ripples)).rgb;
     vec3 sky=texture2D(lake,vec2(st.x+.04*n.x,.24+.2*ref.y)).rgb;
-    vec3 face=mix(bed,vec3(.075,.157,.193)+bed*.24,slope*.95);
-    face=mix(face,sky,.42*max(0.,n.y)+.08);
+    vec3 face=mix(bed,vec3(.048,.112,.156)+bed*.22,slope*.94);
+    vec3 sun=vec3(1.,.685,.442);
+    float backlight=pow(1.-curl,3.)*(.66+.25*chop);
+    face+=sun*backlight*(.27+.14*ripples);
+    face=mix(face,sky,.23*max(0.,n.y)+.05);
     float broken=noise(p*vec2(65.,34.))+.7*noise(p*vec2(165.,75.));
     float froth=noise(p*vec2(323.,181.))+.72*noise(p*vec2(591.,332.));
     float foam=1.-smoothstep(.005,max(.026,.092+.15*chop),abs(d)/width+.132*broken+.11*froth);
     foam+=.32*max(0.,froth+.36*broken)*slope;
     face+=vec3(1.,.84,.68)*(.5*spec+.15*ripples+.08*chop);
     face=mix(face,vec3(1.,.9,.79),foam*(.43+.48*broken+.28*froth));
-    float alpha=smoothstep(-.006,.004,d)*(1.-smoothstep(.5,1.55,v))*swell*haveLake*(.79+.21*rise);
+    float alpha=smoothstep(-.006,.004,d)*(1.-smoothstep(.5,1.55,v))*swell*haveLake*(.85+.15*rise);
+    // A discontinuous, wind-shredded cap leaves thin backlit droplets
+    // above the opaque face, retaining the colours of the filmed sky.
+    float mist=(1.-smoothstep(.001,.043+.021*chop,abs(d)))*smoothstep(.12,.85,froth+.42*broken);
+    float cap=1.-smoothstep(.004,.065,abs(d+.006*chop+.003*broken)/width);
+    face+=vec3(.96,.82,.64)*cap*max(0.,.41+.4*froth);
+    face=mix(face,mix(vec3(.97,.92,.86),sun,.46),mist);
+    alpha=max(alpha,mist*swell*haveLake);
     return vec4(face*alpha,alpha);
   }
   void main(){
+    // Only run expensive shading on pixels touched by the rising front.
+    if(t<.235&&uv.y<.53){
+      gl_FragColor=vec4(0.);
+      return;
+    }
     float lift=smoothstep(.12,.49,t);
     float dive=smoothstep(.445,.715,t);
-    float emerge=smoothstep(.595,.838,t);
+    float emerge=smoothstep(.621,.832,t);
     vec2 screen=(uv-.5)*span;
     float aspect=1.52*span.x/span.y;
     float phone=1.-smoothstep(.4,.75,span.x);
     vec4 scene=vec4(0.);
-    if(t<.49)scene=breakers(smoothstep(.16,.39,t),screen)*(1.-smoothstep(.31,.49,t));
+    if(t<.43)scene=breakers(smoothstep(.155,.39,t),screen)*(1.-smoothstep(.26,.43,t));
+    if(t<.155){gl_FragColor=scene;return;}
 
     // Pull the camera through a hollow breaker. Depth along each ray gives
     // independent angular speeds at the near lip and the back of the barrel.
@@ -469,30 +487,56 @@ function makeCrest(canvas,texture,limited){
     st+=vec2(.325-.105*phone,.028)*dive;
     vec2 excess=max(abs(st-.5)-.39,vec2(0.));
     st=.5+sign(st-.5)*(min(abs(st-.5),vec2(.39))+.109*(1.-exp(-9.17*excess)));
+    // Draw the fast-moving transparent sheet through two travelling
+    // sets of capillary ripples. Do not displace the lighthouse or sky.
+    vec2 ribbon=vec2(along*12.-t*52.,flow*46.+t*9.);
+    vec2 drift=vec2(noise(ribbon),noise(ribbon*2.13));
+    float tension=smoothstep(.19,.31,t)*(1.-smoothstep(.39,.54,t));
+    vec2 tangent=vec2(-section.y,section.x);
+    st+=tension*(.012*drift.x*tangent+.004*drift.y*section)*smoothstep(.04,.4,flow);
     vec4 water=texture2D(crest,st);
     float eddy=noise(st*14.)+.52*noise(st*42.)+.28*noise(st*129.);
     // Rise from lower right and break from right to left over the lens.
     float angle=atan(.47-uv.y,max(.018,(uv.x-.44)*aspect));
     angle+=max(0.,.44-uv.x)*smoothstep(.6,1.55,angle)*2.;
-    float front=mix(-2.25,3.05,smoothstep(.11,.53,t));
+    float front=mix(-2.32,3.05,smoothstep(.098,.545,t));
     float cover=1.-smoothstep(front-.48,front+.48,angle+.32*eddy+(.95-uv.x)*.64);
-    float warm=smoothstep(.30,.45,t+eddy*.06+(uv.y-.5)*.015);
+    float warm=smoothstep(.31,.448,t+eddy*.053+(.45-uv.y)*.052);
     float light=dot(water.rgb,vec3(.25,.6,.15));
     vec3 silver=light*mix(vec3(.68,.95,1.09),vec3(1.18,1.04,.94),smoothstep(.2,.6,light));
-    water.rgb=mix(silver,water.rgb,warm);
-    float contact=smoothstep(.695,.815,uv.y+.032*eddy+.095*uv.x);
+    float orange=smoothstep(.045,.24,water.r-water.b);
+    // At the breaking lip, show transmitted sunlight and refracted sky first.
+    vec3 reflection=texture2D(lake,vec2(.69+(uv.x-.69)*crop.x+.035*drift.y,.34+.055*drift.x)).rgb;
+    float roll=sin(16.*along+flow*26.+t*38.+1.8*drift.x);
+    float flash=smoothstep(.74,1.,roll)*smoothstep(.18,.65,light);
+    vec3 wet=silver*(1.01+.19*roll+.13*drift.y)+water.a*reflection*(.039+flash*.35)*haveLake;
+    wet=mix(wet,reflection*(.32+.21*drift.y+.13*roll)*water.a,orange*.54*haveLake);
+    water.rgb=mix(wet,water.rgb,warm);
+    // Flecks of spindrift follow the moving front instead of a dissolving edge.
+    float lip=angle+.32*eddy+(.95-uv.x)*.64-front;
+    float grainEdge=noise(st*255.+t*14.)+.45*noise(st*498.);
+    float froth=smoothstep(.01,.25,lip)*(1.-smoothstep(.28,.62,lip));
+    float glint=froth*smoothstep(.19,.57,grainEdge);
+    water.rgb=mix(water.rgb,vec3(1.,.85,.67)*water.a,glint);
+    cover=max(cover,glint);
+    float contact=smoothstep(.705,.825,uv.y+.032*eddy+.095*uv.x);
     cover*=mix(contact,1.,smoothstep(.205,.36,t));
-    water*=cover;
+    water*=cover*smoothstep(.155,.255,t);
     scene=water+scene*(1.-water.a);
 
-    if(t>.375&&haveField>0.){
+    if(t>.442&&haveField>0.){
       // Meadow rides over the crest before the camera levels out. The last
       // projection exactly matches object-fit:cover of the square FPV frame.
       vec2 plane=(uv-.5)*min(vec2(aspect,1./aspect),vec2(1.));
-      float arch=(1.-smoothstep(.51,.735,t));
-      float bank=arch*(.53+.32*screen.x);
+      float arch=1.-smoothstep(.49,.744,t);
+      float bank=arch*(.43+.29*screen.x);
       vec2 slope=mat2(cos(bank),sin(bank),-sin(bank),cos(bank))*plane;
-      vec2 q=vec2(.5,.5+.221*(1.-emerge))+slope*vec2(1.-.36*arch,.51+.49*emerge);
+      // Pitch down into the meadow and approach the final optical axis.
+      // The ground flows faster than the horizon as the camera levels.
+      float pitch=1.-emerge;
+      float depth=1.+.51*pitch*(.5+slope.y);
+      vec2 q=vec2(.5,.5+.236*pitch)+slope*vec2(1.-.205*arch,.47+.53*emerge)/depth;
+      q.x+=.036*pitch*slope.y;
       // Suppress angular displacement at the vanishing point, where rays
       // are nearly parallel to the axis and azimuth becomes undefined.
       section*=smoothstep(0.,.32,flow);
@@ -504,11 +548,11 @@ function makeCrest(canvas,texture,limited){
       float into=t+.079*(uv.x-.5)+.038*(uv.y-.5)+.027*eddy+.034*buds+.024*gold;
       float flower=smoothstep(.534,.635,into)*water.a;
       float closing=length(vec2((uv.x+.12)*.67,(uv.y-.39)));
-      float fill=smoothstep(.60,.653,into+.013*eddy+.058*(closing-.66));
+      float fill=smoothstep(.584,.65,into+.012*eddy+.036*(closing-.66));
       blooms*=mix(vec3(.95,.71,.58)*(.76+.52*light),vec3(1.),smoothstep(.54,.74,t));
       scene=mix(scene,vec4(blooms,1.),max(flower,fill));
     }
-    gl_FragColor=scene*(1.-smoothstep(.821,.846,t));
+    gl_FragColor=scene*(1.-smoothstep(.812,.832,t));
   }
 `)
   gl.linkProgram(program)
@@ -543,14 +587,16 @@ function makeCrest(canvas,texture,limited){
   upload(0,texture)
   const u=uniform('t'),size=uniform('span'),crop=uniform('crop')
   const haveLake=uniform('haveLake'),haveField=uniform('haveField')
-  let lastFrame=-1,plate,aspect=16/9
+  let lastFrame=-1,lakePlate,plate,aspect=16/9
   const paint=(p,w,h)=>{
     if(p<.49&&p>=.065){
-      const lakeImage=lens.querySelector("picture img")
+      const photo=lens.querySelector('picture img')
+      const lakeImage=photo?.naturalWidth?photo:lakeProxy
       const live=film.readyState>=2&&lens.classList.contains('live')
       const time=live?film.currentTime:0
-      if(time!==lastFrame&&(live||lakeImage?.naturalWidth)){
-        upload(1,live?film:lakeImage)
+      const source=live?film:lakeImage
+      if((time!==lastFrame||lakePlate!==source)&&(live||lakeImage?.naturalWidth)){
+        upload(1,source);lakePlate=source
         aspect=live?film.videoWidth/film.videoHeight:lakeImage.naturalWidth/lakeImage.naturalHeight
         lastFrame=time
         gl.uniform1f(haveLake,1)
@@ -582,6 +628,9 @@ function petalSpray(canvas,limited){
   let seed=723
   const rand=()=>((seed=seed*16807%2147483647)/2147483647)
   const seeds=Array.from({length:limited?38:98},()=>[rand(),rand(),rand(),rand(),rand()])
+  // Ballistic spray detaches from the leading edge in short bursts.
+  // Each burst has one launch point, with dispersion in speed and depth.
+  const drops=Array.from({length:limited?12:36},()=>[rand(),rand(),rand(),rand()])
   const petal=new Path2D('M0 0 C.34 -.2 .82 -.34 1 -.094 L.92 -.025 Q1.05 .14 .85 .17 Q.49 .27 0 0')
   const colors=['#ed7c21','#eeac48','#feb453','#ce5216','#b54510']
   return (t,w,h)=>{
@@ -591,6 +640,36 @@ function petalSpray(canvas,limited){
       canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)
     }
     ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h)
+    if(t>.16&&t<.635){
+      for(const [a,b,c,f] of drops){
+        const launch=.17+.255*a
+        const rise=ease(.21,.428,launch)
+        const age=(t-launch)/.21
+        if(age<=0||age>=1)continue
+        const left=.49+.41*Math.sin((1-rise)*2.35)+.19*(b-.5)
+        const base=.79-.69*rise+.074*(c-.5)
+        const k=Math.min(w,h)
+        const speed=.16+.2*f
+        ctx.fillStyle=rise>.8?'#ffdfa8':'#fff3dc'
+        for(let j=0;j<13;j++){
+          const r=seeds[j]
+          const dt=age-r[2]*.07
+          if(dt<0)continue
+          const z=1-dt*(.42+.24*r[0])
+          const dx=-speed*dt*(.2+rise+r[1]*.69)
+          const dy=dt*(dt*.57-speed*(1.35-rise*.86+r[3]*.88))
+          const x=w*(.5+(left-.5+dx)/z),y=h*(base+dy/z)
+          const radius=k*(.00055+.00205*r[4]*r[4])/z
+          if(x<0||x>w||y<0||y>h)continue
+          ctx.globalAlpha=(.53+.43*b)*ease(0,.08,dt)*(1-ease(.22,.9,dt))
+          ctx.beginPath()
+          ctx.ellipse(x,y,radius,radius*(1.17+.76*Math.abs(dt-.5)),Math.atan2(-dx,dy),0,Math.PI*2)
+          ctx.fill()
+        }
+      }
+      ctx.globalAlpha=1
+    }
+    if(t<.345)return
     for(const [a,b,c,f,g] of seeds){
       const age=(t-.345-.22*a)/(.235+.095*c)
       if(age<0||age>1)continue
@@ -611,10 +690,14 @@ function petalSpray(canvas,limited){
 }
 
 const journey=$('.journey'),fly=$('#fly'),crest=$('.crest'),cue=$('#cue'),sources=$('#sources')
+const footline=$('.footline')
 const field=$('.field'),chapter=$('.chapter'),pager=$('.pager')
 const ease=(a,b,x)=>{const v=clamp((x-a)/(b-a));return v*v*(3-2*v)}
 const waveImage=new Image()
-const fieldProxy=new Image()
+const lakeProxy=new Image(),fieldProxy=new Image()
+// Reuse the inline cover during cold starts, even before the first video frame.
+const posterURL=getComputedStyle(lens).backgroundImage.match(/^url\(["']?(data:image\/webp;base64,[^"')]+)["']?\)$/)
+if(posterURL)lakeProxy.src=posterURL[1]
 fieldProxy.onload=field.firstElementChild.onload=()=>requestPaint()
 if(previews.field)fieldProxy.src=previews.field
 field.firstElementChild.onerror=()=>{
@@ -622,10 +705,15 @@ field.firstElementChild.onerror=()=>{
   field.firstElementChild.src=works.beiyan[4]
 }
 // Match field-entry.webp to the source keyframe at 6s (frame 180 at 30 fps).
-const entryTime=6,flightStart=.84
-const flightURL=works.beiyan[3]+'#t='+entryTime
-fly.onloadedmetadata=()=>{
-  if(Math.abs(fly.currentTime-entryTime)>.05)fly.currentTime=entryTime
+const flightStart=.832
+const flightURL=base+'beiyan-approach.mp4'
+// Stop on the last real frame. The beginning of the full film has
+// a different bank angle and would introduce a cut at the end of the scroll.
+fly.onended=()=>{
+  if(playingPart!=='field')return
+  playing(false)
+  play.setAttribute('aria-label','观看北雁湖完整实拍')
+  play.dataset.full='完整实拍'
 }
 waveImage.decoding='async'
 const petals=document.createElement('canvas')
@@ -633,6 +721,18 @@ petals.className='petals';petals.setAttribute('aria-hidden','true');crest.after(
 const spray=petalSpray(petals,simple)
 let paintWater,position=0,phase='',filmWanted=!motion.matches&&!navigator.connection?.saveData
 let flyWanted=filmWanted,playingPart='',windowW=0,windowH=0
+// Let the film make its first range request before downloading the HD spray.
+let hdRequested=false,upgradeTimer
+function requestHD(){
+  if(hdRequested||motion.matches||!previews.crest||!waveImage.naturalWidth)return
+  hdRequested=true
+  clearTimeout(upgradeTimer)
+  const full=new Image()
+  full.fetchPriority=position>=.025?'high':'low'
+  full.src=image('flower-crest')
+  full.decode().then(()=>{waveImage.src=full.src}).catch(()=>{hdRequested=false})
+}
+film.addEventListener('playing',requestHD,{once:true})
 function loadWave(){
   if(waveImage.src||motion.matches)return
   const hd=image('flower-crest')
@@ -645,10 +745,8 @@ function loadWave(){
     if(!paintWater&&!waveImage.isConnected)fallbackWave()
     requestPaint()
     if(waveImage.src===preview){
-      const full=new Image()
-      full.fetchPriority='auto'
-      full.src=hd
-      full.decode().then(()=>{waveImage.src=hd}).catch(()=>{})
+      if(position>=.025||lens.classList.contains('live'))requestHD()
+      else if(!navigator.connection?.saveData)upgradeTimer=setTimeout(requestHD,1550)
     }
   }
   waveImage.onerror=()=>{
@@ -686,15 +784,18 @@ fly.onwaiting=()=>{if(playingPart==='field'&&flyWanted)buffering()}
 fly.onerror=()=>{if(playingPart==='field')playing(false)}
 function syncMedia(retry=false){
   const next=document.hidden||$('dialog[open]')||scrollY>=layout[0][0]+layout[0][1]-10?'':position<.065?'lake':position>=flightStart?'field':''
+  if(position<flightStart&&fly.classList.contains('ready')){
+    delete play.dataset.full
+    fly.classList.remove('ready')
+    fly.pause()
+    if(fly.readyState>=1)fly.currentTime=0
+  }
   if(!retry&&next===playingPart)return
   playingPart=next
   if(next!=='lake')stopFilm()
   if(next!=='field'){
+    delete play.dataset.full
     fly.pause()
-    if(position<flightStart&&fly.classList.contains('ready')){
-      fly.classList.remove('ready')
-      if(fly.readyState>=1)fly.currentTime=entryTime
-    }
   }
   if(next==='field'&&film.readyState<3&&film.hasAttribute('src')){
     // On a congested connection stop a stalled range transfer once fully occluded.
@@ -708,10 +809,12 @@ function syncMedia(retry=false){
     fly.load()
   }
   if(next==='lake'&&filmWanted&&!requested)startFilm(films[selected][5],true)
-  if(next==='field'&&flyWanted&&fly.paused)playField()
+  if(next==='field'&&fly.ended)fly.onended()
+  else if(next==='field'&&flyWanted&&fly.paused)playField()
 }
 play.onclick=()=>{
   if(position>.7){
+    if(fly.ended){openWorks('穿越机');return}
     flyWanted=fly.paused
     if(flyWanted)playField()
     else {fly.pause();playing(false)}
@@ -748,16 +851,17 @@ function tide(p){
   }
   const tip=motion.matches?'看花浪与实拍':selected?'进入作品集':p>.75?'看实拍':p<.4?'观看花浪':'进入花海'
   if(cue.lastChild.textContent!==tip)cue.lastChild.textContent=tip
+  if(p>.025&&!hdRequested&&scrollY<layout[0][1])requestHD()
   if(p>.025&&scrollY<layout[0][1]&&!field.firstElementChild.src){
     field.firstElementChild.fetchPriority='auto'
     if(previews.field)field.style.background='center / cover url("'+previews.field+'")'
     field.firstElementChild.src=image('field-entry')+'?frame=180'
   }
-  const visible=p>=.065&&p<.846
+  const visible=p>=.065&&p<flightStart
   if(visible)loadWave()
   const reveal=paintWater&&(fieldProxy.naturalWidth||field.firstElementChild.naturalWidth)?ease(.745,.807,p):ease(.49,.82,p)
   field.style.opacity=reveal
-  if(p>.235&&flyWanted&&!fly.src&&scrollY<layout[0][1]){
+  if(p>.29&&flyWanted&&!fly.src&&scrollY<layout[0][1]){
     fly.preload='auto'
     fly.src=flightURL
   }
@@ -777,8 +881,12 @@ function tide(p){
   }
   const shade=ease(.08,.33,p)-.8*ease(.48,.62,p)+.8*ease(.8,.93,p)
   hero.style.setProperty('--shade',.82*shade)
-  const alpha=1-ease(.12,.26,p)+ease(.29,.42,p)-ease(.50,.59,p)+ease(.81,.91,p)
+  const alpha=1-ease(.10,.216,p)+ease(.342,.408,p)-ease(.478,.546,p)+ease(.815,.91,p)
   chapter.style.opacity=alpha
+  // Leave the centre of the transition free of navigation and titles.
+  const controls=1-ease(.49,.556,p)+ease(.756,.87,p)
+  footline.style.opacity=controls
+  footline.style.visibility=controls<.02?'hidden':''
   chapter.style.transform='translateY('+((1-alpha)*12)+'px)'
   const locked=p>=.065&&p<flightStart
   play.disabled=locked;play.style.visibility=locked?'hidden':''
